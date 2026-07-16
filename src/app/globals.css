@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+@theme {
+  --color-warm-ivory: #FAF8F4;
+  --color-stone-cream: #F4F1EA;
+  --color-card-white: #FFFFFF;
+  --color-text-dark: #2B2B2B;
+  --color-text-muted: #6B6B6B;
+  --color-border-stone: #E8E4DD;
+  --color-royal-blue: #4F7DF3;
+  --color-soft-emerald: #4CAF72;
+  --color-warm-gold: #D4A44D;
+  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-outfit);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #FAF8F4;
+  --foreground: #2B2B2B;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
 }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF8F4;
+}
+::-webkit-scrollbar-thumb {
+  background: #E8E4DD;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4F7DF3;
+}
+
+/* Wood Texture Pattern Overlay */
+.bg-wood-pattern {
+  background-image: radial-gradient(rgba(212, 164, 77, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Soft grid representing layout blueprints */
+.bg-blueprint-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(79, 125, 243, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79, 125, 243, 0.03) 1px, transparent 1px);
+}
+
+/* Marble effect card styling */
+.marble-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E4DD;
+  box-shadow: 0 4px 20px -2px rgba(107, 107, 107, 0.05), 0 2px 6px -1px rgba(107, 107, 107, 0.03);
+}
+
+/* Dynamic Wind Sway Keyframe */
+@keyframes wind-sway {
+  0%, 100% {
+    transform: rotate(0deg) skewX(0deg);
+  }
+  50% {
+    transform: rotate(1.5deg) skewX(1deg);
+  }
+}
+.animate-wind-sway {
+  animation: wind-sway 6s ease-in-out infinite;
+}
+
+/* Swaying wood signs */
+@keyframes sign-sway {
+  0%, 100% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg);
+  }
+}
+.animate-sign-sway {
+  animation: sign-sway 4s ease-in-out infinite;
+}
+
+/* Floating Hot Air Balloon */
+@keyframes balloon-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(1deg);
+  }
+}
+.animate-balloon {
+  animation: balloon-float 12s ease-in-out infinite;
+}
+
+/* Water Ripple effect for fountains */
+@keyframes ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+.ripple-effect {
+  position: absolute;
+  border: 1px solid rgba(79, 125, 243, 0.2);
+  border-radius: 50%;
+  animation: ripple 3s infinite linear;
+}
+
