@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ShieldAlert, MapPin, Globe, Sparkles, FileText, Send } from "lucide-react";
+;
+import {ArrowLeft, Globe, Send} from "lucide-react";
 
 interface Incident {
   id: string;
@@ -95,7 +95,7 @@ export default function SentinelCommand({ onBack }: SentinelCommandProps) {
 
             {/* Live Incident flashing pins */}
             {INCIDENTS.map((inc) => {
-              const isSelected = selectedIncident.id === inc.id;
+              
               return (
                 <button
                   key={inc.id}
@@ -135,7 +135,7 @@ export default function SentinelCommand({ onBack }: SentinelCommandProps) {
         <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-2 pb-4 border-b border-border-stone/40">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// BUNKER CONSOLE</span>
+              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// BUNKER CONSOLE"}</span>
               <h3 className="text-2xl font-serif text-text-dark font-bold">SentinelDesk</h3>
               <p className="text-xs text-text-muted">Natural Calamity Coordination Hub</p>
             </div>

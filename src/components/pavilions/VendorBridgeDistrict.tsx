@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, Network, Plus, CheckCircle, Clock, AlertCircle } from "lucide-react";
+;
+import {ArrowLeft, Network, Plus, CheckCircle, Clock, AlertCircle} from "lucide-react";
 
 interface PurchaseOrder {
   id: string;
@@ -120,7 +120,7 @@ export default function VendorBridgeDistrict({ onBack }: { onBack: () => void })
         <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-2 pb-4 border-b border-border-stone/40">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// DISTRICT ANALYTICS</span>
+              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// DISTRICT ANALYTICS"}</span>
               <h3 className="text-2xl font-serif text-text-dark font-bold">VendorBridge</h3>
               <p className="text-xs text-text-muted">Enterprise Resource Logistics Portals</p>
             </div>

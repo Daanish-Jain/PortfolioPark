@@ -17,12 +17,11 @@ export default function StatsCounter({ value, suffix = "", duration = 1.5 }: Sta
   useEffect(() => {
     if (!isInView) return;
 
-    let start = 0;
+    const start = 0;
     const end = value;
     if (start === end) return;
 
     const totalMiliseconds = duration * 1000;
-    const incrementTime = Math.max(Math.floor(totalMiliseconds / end), 20);
     
     const startTime = performance.now();
 

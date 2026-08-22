@@ -85,7 +85,7 @@ export default function CommunitySquare({ onBack }: CommunitySquareProps) {
       {/* Plaza Layout */}
       <div className="max-w-6xl w-full mx-auto my-12 z-10 space-y-10">
         <div className="text-center space-y-3">
-          <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// COMMUNITY HUB</span>
+          <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// COMMUNITY HUB"}</span>
           <h2 className="text-3xl md:text-5xl font-serif text-text-dark">NSS Village Square</h2>
           <p className="text-sm text-text-muted max-w-xl mx-auto leading-relaxed">
             Welcome to the Community Square. Each card represents a village building housing one of Daanish&apos;s leadership initiatives. Click on a building to step inside.

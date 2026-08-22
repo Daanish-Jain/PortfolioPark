@@ -1,0 +1,18 @@
+
+> portfolio-app@0.1.0 dev
+> next dev --webpack
+
+[33m[1m⚠[22m[39m Port 3000 is in use by process 6336, using available port 3001 instead.
+[1m[38;2;173;127;168m▲ Next.js 16.2.10[39m[22m (webpack)
+- Local:         http://localhost:3001
+- Network:       http://192.168.56.1:3001
+[32m[1m✓[22m[39m Ready in 552ms
+[31m[1m⨯[22m[39m Another [36mnext dev[39m server is already running.
+
+- Local:        [36mhttp://localhost:3000[39m
+- PID:          6336
+- Dir:          C:\Users\Acer\OneDrive\Desktop\Portfolios\PortfolioPark
+- Log:          .next\dev\logs\next-development.log
+
+Run [36mtaskkill /PID 6336 /F[39m to stop it.
+[?25h

@@ -1,0 +1,555 @@
+"use client";
+
+import React, { useState, useRef, useMemo, Suspense } from "react";
+import * as THREE from "three";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { 
+  Environment, 
+  Sky, 
+  Image as DreiImage, 
+  useScroll, 
+  ScrollControls,
+  MeshReflectorMaterial,
+  Html,
+  Instance,
+  Instances,
+  Stars,
+  Sparkles
+} from "@react-three/drei";
+import { X, ArrowLeft, MapPin, Calendar } from "lucide-react";
+
+interface PhotoItem {
+  id: string;
+  title: string;
+  image: string;
+  location: string;
+  date: string;
+  story: string;
+}
+
+const ALL_PHOTOS: PhotoItem[] = [
+  {
+    id: "photo-1",
+    title: "Celestial Peaks",
+    image: "/gallery/landscape-1.jpg",
+    location: "Himachal Pradesh, India",
+    date: "Jan 2026",
+    story: "Waking up at 4:00 AM in sub-zero temperatures, I climbed to the ridge line. As the sun broke, the peaks glowed with a fire-like gold."
+  },
+  {
+    id: "photo-2",
+    title: "Whispering Dunes",
+    image: "/gallery/landscape-2.jpg",
+    location: "Jaisalmer, Rajasthan",
+    date: "Dec 2025",
+    story: "In the middle of the Thar Desert, the wind constantly redesigns the landscape. I captured this right as the sun set, creating sharp contrast lines."
+  },
+  {
+    id: "photo-3",
+    title: "Urban Shadows",
+    image: "/gallery/street-1.jpg",
+    location: "Shibuya, Tokyo",
+    date: "Nov 2025",
+    story: "During a sudden afternoon shower, the crowds parted briefly. The sun broke through the clouds, reflecting off the wet asphalt and highlighting this single walker."
+  },
+  {
+    id: "photo-4",
+    title: "Neon Reflections",
+    image: "/gallery/street-2.jpg",
+    location: "Hong Kong",
+    date: "Oct 2025",
+    story: "Walking the alleyways of Mong Kok at midnight, the vibrant neon signs paint the streets in magenta and cyan. Looking down, a small puddle held a perfect reflection."
+  },
+  {
+    id: "photo-5",
+    title: "Brutalist Geometry",
+    image: "/gallery/architecture-1.jpg",
+    location: "New Delhi, India",
+    date: "Aug 2025",
+    story: "I wanted to capture the power of raw concrete. The harsh midday sun created extreme dark shadows that cut across the building's geometric facets."
+  },
+  {
+    id: "photo-6",
+    title: "Symmetric Atrium",
+    image: "/gallery/architecture-2.jpg",
+    location: "Singapore",
+    date: "Sep 2025",
+    story: "Standing directly at the center of this architectural marvel, I pointed the camera straight up. The spiral glass panels create a sense of climbing into the future."
+  },
+  {
+    id: "photo-7",
+    title: "Digital Fluidity",
+    image: "/gallery/digital-1.jpg",
+    location: "Virtual Studio",
+    date: "Jun 2025",
+    story: "This experimental shot blends physical glass prisms with digital projection mapping, creating fluid light trails that feel like code flowing through space."
+  },
+  {
+    id: "photo-8",
+    title: "Chromatic Dream",
+    image: "/gallery/digital-2.jpg",
+    location: "Art Installation",
+    date: "Feb 2026",
+    story: "Captured inside a luxury light museum, this installation project explores how color shape shifts our perception of physical objects."
+  }
+];
+
+// --- 3D ENVIRONMENT SETUP ---
+
+// The camera curve path
+const PATH_POINTS = [
+  new THREE.Vector3(0, 0, 0),
+  new THREE.Vector3(5, 0, -15),
+  new THREE.Vector3(12, 0, -35),
+  new THREE.Vector3(2, 0, -60),
+  new THREE.Vector3(-10, 0, -85),
+  new THREE.Vector3(-2, 0, -110),
+  new THREE.Vector3(10, 0, -135),
+  new THREE.Vector3(0, 0, -160),
+];
+const curve = new THREE.CatmullRomCurve3(PATH_POINTS);
+
+// Pre-calculate frame positions
+const frameData = ALL_PHOTOS.map((photo, index) => {
+  const t = 0.08 + (index / ALL_PHOTOS.length) * 0.85; // Distribute between 8% and 93% of the path
+  const pathPos = curve.getPointAt(t);
+  const tangent = curve.getTangentAt(t);
+  
+  // Calculate a perpendicular vector to push the frame off the path
+  const normal = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+  const side = index % 2 === 0 ? 1 : -1;
+  const offsetDistance = 3.5;
+  
+  const framePos = pathPos.clone().add(normal.clone().multiplyScalar(side * offsetDistance));
+  
+  // The camera target when focused (pull back from the frame)
+  const viewDistance = 3.5;
+  const camTarget = framePos.clone().add(normal.clone().multiplyScalar(side * -viewDistance));
+  camTarget.y = 1.7; // Eye level
+
+  return { 
+    ...photo, 
+    position: framePos, 
+    normal, 
+    side, 
+    camTarget,
+    lookAtTarget: framePos.clone().setY(2) // Look at center of frame
+  };
+});
+
+
+// --- COMPONENTS ---
+
+function CameraRig({ focusedFrameId }: { focusedFrameId: string | null }) {
+  const scroll = useScroll();
+  const vec = new THREE.Vector3();
+  const currentLookAt = useRef(new THREE.Vector3(0, 1.7, -10));
+  const targetLookAt = useRef(new THREE.Vector3());
+
+  useFrame((state, delta) => {
+    if (focusedFrameId) {
+      // INTERPOLATE TO FOCUSED FRAME
+      const targetData = frameData.find(f => f.id === focusedFrameId);
+      if (targetData) {
+        // Move camera to viewing position
+        state.camera.position.lerp(targetData.camTarget, 0.04);
+        // Look at the frame
+        targetLookAt.current.copy(targetData.lookAtTarget);
+        currentLookAt.current.lerp(targetLookAt.current, 0.05);
+      }
+    } else {
+      // INTERPOLATE ALONG PATH BASED ON SCROLL
+      const t = scroll.offset; // 0 to 1
+      const pos = curve.getPointAt(t);
+      const tangent = curve.getTangentAt(t);
+      
+      // Move camera slightly above the ground, following the curve
+      vec.set(pos.x, 1.7, pos.z);
+      state.camera.position.lerp(vec, 0.05);
+      
+      // Look slightly ahead on the curve
+      const lookT = Math.min(t + 0.05, 1.0);
+      const lookPos = curve.getPointAt(lookT);
+      targetLookAt.current.set(lookPos.x, 1.7, lookPos.z);
+      currentLookAt.current.lerp(targetLookAt.current, 0.08);
+    }
+    
+    state.camera.lookAt(currentLookAt.current);
+  });
+
+  return null;
+}
+
+function Path() {
+  const pathGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-1.2, 0);
+    shape.lineTo(1.2, 0);
+    return new THREE.ExtrudeGeometry(shape, {
+      extrudePath: curve,
+      steps: 200,
+      bevelEnabled: false,
+      depth: 0.1
+    });
+  }, []);
+
+  return (
+    <mesh geometry={pathGeo} position={[0, 0.02, 0]}>
+      <meshStandardMaterial color="#D4C3B3" roughness={0.9} />
+    </mesh>
+  );
+}
+
+function EnvironmentScenery() {
+  // Generate random stylized trees
+  const trees = useMemo(() => {
+    const temp = [];
+    for(let i=0; i<80; i++) {
+      const t = Math.random();
+      const pos = curve.getPointAt(t);
+      const tangent = curve.getTangentAt(t);
+      const normal = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+      
+      // Push trees far off the path
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const distance = 6 + Math.random() * 15;
+      const finalPos = pos.add(normal.multiplyScalar(side * distance));
+      
+      // 30% Japanese Maple (red), 70% Cherry Blossom (pink)
+      const type = Math.random() > 0.7 ? "maple" : "sakura";
+      temp.push({ id: i, pos: [finalPos.x, 0, finalPos.z], type, scale: 0.8 + Math.random() * 1.5 });
+    }
+    return temp;
+  }, []);
+
+  return (
+    <group>
+      {/* The Ground */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <planeGeometry args={[200, 400]} />
+        <meshStandardMaterial color="#5A6B4C" roughness={1} />
+      </mesh>
+
+      {/* Reflection Ponds scattered around */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[10, 0.01, -40]}>
+        <circleGeometry args={[8, 32]} />
+        <MeshReflectorMaterial 
+          blur={[300, 100]} resolution={512} mixBlur={1} 
+          mixStrength={40} roughness={0.1} depthScale={1.2} 
+          minDepthThreshold={0.4} maxDepthThreshold={1.4} 
+          color="#3A4F50" metalness={0.5} mirror={1}
+        />
+      </mesh>
+      
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-15, 0.01, -90]}>
+        <circleGeometry args={[12, 32]} />
+        <MeshReflectorMaterial 
+          blur={[300, 100]} resolution={512} mixBlur={1} 
+          mixStrength={40} roughness={0.1} depthScale={1.2} 
+          minDepthThreshold={0.4} maxDepthThreshold={1.4} 
+          color="#3A4F50" metalness={0.5} mirror={1}
+        />
+      </mesh>
+
+      {/* Stylized Trees */}
+      {trees.map((t) => (
+        <group key={t.id} position={t.pos as [number, number, number]} scale={t.scale}>
+          {/* Trunk */}
+          <mesh position={[0, 2, 0]}>
+            <cylinderGeometry args={[0.2, 0.4, 4, 8]} />
+            <meshStandardMaterial color="#3E2C1B" roughness={0.9} />
+          </mesh>
+          {/* Canopy (Stylized low-poly spheres) */}
+          <mesh position={[0, 4.5, 0]}>
+            <icosahedronGeometry args={[2.5, 1]} />
+            <meshStandardMaterial color={t.type === "sakura" ? "#FFB7C5" : "#9C2A1C"} roughness={0.8} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Falling Sakura Petals */}
+      <Sparkles count={500} scale={200} size={4} speed={0.2} opacity={0.5} color="#FFB7C5" position={[0, 5, -80]} />
+    </group>
+  );
+}
+
+function MuseumFrame({ 
+  data, 
+  focusedFrameId, 
+  setFocusedFrameId 
+}: { 
+  data: any, 
+  focusedFrameId: string | null, 
+  setFocusedFrameId: (id: string | null) => void 
+}) {
+  const isFocused = focusedFrameId === data.id;
+  const meshRef = useRef<THREE.Group>(null);
+  const spotlightRef = useRef<THREE.SpotLight>(null);
+  const [hovered, setHovered] = useState(false);
+
+  // Frame should face the path perfectly
+  const rotationY = Math.atan2(data.normal.x * data.side, data.normal.z * data.side);
+
+  useFrame(() => {
+    if (!meshRef.current) return;
+    // Hover interaction: tilt the frame slightly
+    const targetTilt = hovered && !isFocused ? -0.08 : 0;
+    meshRef.current.rotation.x = THREE.MathUtils.lerp(meshRef.current.rotation.x, targetTilt, 0.1);
+    
+    // Spotlight intensity
+    if (spotlightRef.current) {
+      const targetIntensity = (hovered || isFocused) ? 80 : 30;
+      spotlightRef.current.intensity = THREE.MathUtils.lerp(spotlightRef.current.intensity, targetIntensity, 0.1);
+    }
+  });
+
+  // Calculate inner photo aspect ratio strictly as 1:1 for simplicity, or just stretch.
+  // We use a fixed frame size of 2.4 x 2.4
+
+  return (
+    <group position={[data.position.x, 0, data.position.z]} rotation={[0, rotationY, 0]}>
+      
+      {/* Sculptural Oak Stand Base */}
+      <mesh position={[0, 0.2, 0]}>
+        <boxGeometry args={[1.8, 0.4, 0.6]} />
+        <meshStandardMaterial color="#C1A68D" roughness={0.7} />
+      </mesh>
+      
+      {/* Brass Plaque */}
+      <mesh position={[0, 0.25, 0.31]}>
+        <planeGeometry args={[0.6, 0.2]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.9} roughness={0.2} />
+      </mesh>
+
+      {/* Brass Support Rods */}
+      <mesh position={[-0.7, 1.2, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, 2]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.8} roughness={0.3} />
+      </mesh>
+      <mesh position={[0.7, 1.2, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, 2]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.8} roughness={0.3} />
+      </mesh>
+
+      {/* The Frame Assembly (Tilts on hover) */}
+      <group ref={meshRef} position={[0, 2.2, 0]}>
+        
+        {/* Outer White Oak Frame (hollow box approximated by 4 thin boxes) */}
+        <mesh position={[0, 1.3, 0]}>
+          <boxGeometry args={[2.8, 0.2, 0.2]} />
+          <meshStandardMaterial color="#D9C5B2" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, -1.3, 0]}>
+          <boxGeometry args={[2.8, 0.2, 0.2]} />
+          <meshStandardMaterial color="#D9C5B2" roughness={0.6} />
+        </mesh>
+        <mesh position={[-1.3, 0, 0]}>
+          <boxGeometry args={[0.2, 2.4, 0.2]} />
+          <meshStandardMaterial color="#D9C5B2" roughness={0.6} />
+        </mesh>
+        <mesh position={[1.3, 0, 0]}>
+          <boxGeometry args={[0.2, 2.4, 0.2]} />
+          <meshStandardMaterial color="#D9C5B2" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0, -0.05]}>
+          <boxGeometry args={[2.8, 2.8, 0.1]} />
+          <meshStandardMaterial color="#D9C5B2" roughness={0.6} />
+        </mesh>
+
+        {/* The Photograph (Plane with texture) */}
+        <DreiImage 
+          url={data.image} 
+          position={[0, 0, 0.01]} 
+          scale={[2.4, 2.4]} 
+          transparent={false}
+        />
+
+        {/* Anti-reflective Museum Glass Layer */}
+        <mesh position={[0, 0, 0.05]}>
+          <planeGeometry args={[2.4, 2.4]} />
+          <meshPhysicalMaterial 
+            color="white"
+            transmission={1} 
+            opacity={isFocused ? 0 : 1}
+            transparent={true}
+            roughness={0.05} 
+            thickness={0.5} 
+            ior={1.5}
+            clearcoat={1}
+            clearcoatRoughness={0.1}
+          />
+        </mesh>
+
+        {/* Invisible Hitbox for Interaction */}
+        <mesh 
+          position={[0, 0, 0.1]} 
+          visible={false}
+          onPointerOver={() => { document.body.style.cursor = 'pointer'; setHovered(true); }}
+          onPointerOut={() => { document.body.style.cursor = 'auto'; setHovered(false); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setFocusedFrameId(data.id);
+          }}
+        >
+          <planeGeometry args={[2.8, 2.8]} />
+        </mesh>
+      </group>
+
+      {/* Ground Spotlight illuminating the frame */}
+      <spotLight 
+        ref={spotlightRef}
+        position={[0, 0.1, 1]} 
+        angle={0.6} 
+        penumbra={0.8} 
+        color="#FFF5E0" 
+        distance={10}
+        castShadow
+      />
+      
+      {/* Light Target */}
+      <mesh position={[0, 2.2, 0]} visible={false}>
+         <boxGeometry args={[0.1, 0.1, 0.1]} />
+         <meshBasicMaterial />
+         <primitive object={spotlightRef.current?.target || new THREE.Object3D()} />
+      </mesh>
+    </group>
+  );
+}
+
+
+// --- MAIN APP COMPONENT ---
+
+interface PhotographyGardensProps {
+  onBack: () => void;
+}
+
+export default function PhotographyGardens({ onBack }: PhotographyGardensProps) {
+  const [focusedFrameId, setFocusedFrameId] = useState<string | null>(null);
+
+  const activePhotoData = ALL_PHOTOS.find(p => p.id === focusedFrameId);
+
+  return (
+    <div className="relative w-full h-screen overflow-hidden bg-[#D4A373]">
+      
+      {/* UI OVERLAYS */}
+      <div className="absolute top-6 left-6 z-50 pointer-events-auto">
+        <button
+          onClick={onBack}
+          className="px-5 py-2.5 bg-white/70 backdrop-blur-md border border-[#D9C5B2] hover:bg-white text-stone-700 font-sans text-xs rounded-full flex items-center gap-2 transition-all hover:scale-105 shadow-lg cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" /> Exit Gardens
+        </button>
+      </div>
+
+      {!focusedFrameId && (
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-50 pointer-events-none text-center">
+          <div className="px-6 py-3 bg-black/40 backdrop-blur-md rounded-full text-white/90 font-mono text-xs tracking-widest uppercase shadow-2xl border border-white/10">
+            Scroll to Walk • Click a Frame to View
+          </div>
+        </div>
+      )}
+
+      {/* FOCUSED INFO PANEL */}
+      <div 
+        className={`absolute right-0 top-0 bottom-0 w-full md:w-[450px] bg-white/90 backdrop-blur-2xl border-l border-white/50 p-8 md:p-12 flex flex-col shadow-2xl z-40 transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${focusedFrameId ? 'translate-x-0' : 'translate-x-full'}`}
+      >
+        {activePhotoData && (
+          <>
+            <button 
+              onClick={() => setFocusedFrameId(null)}
+              className="self-end p-2 bg-stone-100 hover:bg-stone-200 rounded-full text-stone-600 transition-colors cursor-pointer mb-8"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="space-y-8 flex-1">
+              <div>
+                <span className="text-xs font-mono text-[#A89178] uppercase tracking-widest block mb-2">
+                  Exhibition Detail
+                </span>
+                <h3 className="text-3xl md:text-4xl font-serif font-light text-[#2A201A] leading-tight">
+                  {activePhotoData.title}
+                </h3>
+              </div>
+
+              <div className="h-[1px] w-12 bg-[#D9C5B2]" />
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 text-sm font-sans text-stone-600">
+                  <MapPin className="w-4 h-4 text-[#C1A68D]" />
+                  <span>{activePhotoData.location}</span>
+                </div>
+                <div className="flex items-center gap-3 text-sm font-sans text-stone-600">
+                  <Calendar className="w-4 h-4 text-[#C1A68D]" />
+                  <span>{activePhotoData.date}</span>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-4">
+                <h5 className="text-[10px] font-mono uppercase text-stone-400 tracking-widest">
+                  Behind the lens
+                </h5>
+                <p className="text-sm text-stone-600 leading-relaxed font-serif">
+                  {activePhotoData.story}
+                </p>
+              </div>
+            </div>
+
+            <button 
+              onClick={() => setFocusedFrameId(null)}
+              className="w-full mt-8 py-4 border border-[#D9C5B2] text-[#8C7A6B] hover:bg-[#F9F6F0] hover:text-[#4A3B32] font-mono text-xs uppercase tracking-widest transition-colors rounded-sm cursor-pointer"
+            >
+              Resume Journey
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* 3D CANVAS */}
+      <Canvas 
+        shadows 
+        camera={{ position: [0, 1.7, 5], fov: 60 }}
+        dpr={[1, 2]}
+      >
+        {/* Global Illumination & Atmosphere */}
+        <color attach="background" args={["#D4A373"]} />
+        <fog attach="fog" args={["#D4A373", 10, 60]} />
+        <Environment preset="sunset" />
+        <Sky sunPosition={[10, 2, -10]} turbidity={0.3} rayleigh={1.2} mieCoefficient={0.005} mieDirectionalG={0.8} />
+        
+        <ambientLight intensity={0.4} />
+        <directionalLight 
+          position={[10, 20, 10]} 
+          intensity={1.5} 
+          castShadow 
+          shadow-mapSize={[2048, 2048]} 
+          color="#FFF5E0"
+        />
+
+        <Suspense fallback={null}>
+          <ScrollControls pages={6} damping={0.1}>
+            
+            {/* The Cinematic Camera Controller */}
+            <CameraRig focusedFrameId={focusedFrameId} />
+
+            {/* The Environment */}
+            <Path />
+            <EnvironmentScenery />
+
+            {/* The Museum Frame Installations */}
+            {frameData.map((data) => (
+              <MuseumFrame 
+                key={data.id} 
+                data={data} 
+                focusedFrameId={focusedFrameId} 
+                setFocusedFrameId={setFocusedFrameId} 
+              />
+            ))}
+            
+          </ScrollControls>
+        </Suspense>
+      </Canvas>
+
+    </div>
+  );
+}

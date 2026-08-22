@@ -42,7 +42,7 @@ export default function GrandExitStation({ onBack }: GrandExitStationProps) {
       {/* Station Central Board */}
       <div className="max-w-4xl w-full mx-auto my-12 z-10 text-center space-y-10 flex flex-col items-center justify-center flex-1">
         <div className="space-y-4">
-          <span className="text-xs font-mono text-warm-gold uppercase tracking-widest block">// THE TERMINAL BOARD</span>
+          <span className="text-xs font-mono text-warm-gold uppercase tracking-widest block">{"// THE TERMINAL BOARD"}</span>
           <h2 className="text-4xl md:text-6xl font-serif text-text-dark tracking-tight leading-tight">
             Let&apos;s Build Something<br />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-royal-blue to-soft-emerald">

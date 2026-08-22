@@ -117,7 +117,7 @@ export default function ArtMuseum({ onBack }: ArtMuseumProps) {
         <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-2 pb-4 border-b border-border-stone/40">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// EXHIBIT ROOM</span>
+              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// EXHIBIT ROOM"}</span>
               <h3 className="text-2xl font-serif text-text-dark font-bold">Generative Canvases</h3>
               <p className="text-xs text-text-muted">Explore AI and mathematical visual studies.</p>
             </div>

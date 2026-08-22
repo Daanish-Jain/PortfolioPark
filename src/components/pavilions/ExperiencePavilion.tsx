@@ -32,7 +32,7 @@ export default function ExperiencePavilion({ onBack }: ExperiencePavilionProps) 
         <div className="lg:col-span-1 p-6 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-2">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// NUMERICAL LOGS</span>
+              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// NUMERICAL LOGS"}</span>
               <h2 className="text-3xl font-serif text-text-dark">Metrics Core</h2>
               <p className="text-xs text-text-muted leading-relaxed">
                 Quantitative tracking of projects, leadership, and research outputs compiled during the academic track.
@@ -73,7 +73,7 @@ export default function ExperiencePavilion({ onBack }: ExperiencePavilionProps) 
         <div className="lg:col-span-2 p-6 md:p-8 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-2 pb-4 border-b border-border-stone/40">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// PHYSICAL STATIONS</span>
+              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// PHYSICAL STATIONS"}</span>
               <h3 className="text-2xl font-serif text-text-dark font-bold">Research & Career History</h3>
               <p className="text-xs text-text-muted">A timeline of positions and internships.</p>
             </div>

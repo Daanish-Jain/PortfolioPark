@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Cpu, Terminal, Layers, Database, ArrowLeft, ArrowUpRight, Code, HelpCircle } from "lucide-react";
+import {motion, AnimatePresence} from "framer-motion";
+import {ArrowLeft, ArrowUpRight, Code, HelpCircle} from "lucide-react";
 
 interface TechDetails {
   category: string;
@@ -98,7 +98,7 @@ export default function TechPavilion({ onBack }: TechPavilionProps) {
         {/* Hologram/Floating Tech Selection Console */}
         <div className="lg:col-span-3 p-6 md:p-8 rounded-2xl bg-white border border-border-stone shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="space-y-4">
-            <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// SELECT A TECHNOLOGY MODULE</span>
+            <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// SELECT A TECHNOLOGY MODULE"}</span>
             <h2 className="text-3xl font-serif text-text-dark tracking-tight">Interactive Holograms</h2>
             <p className="text-xs text-text-muted max-w-lg leading-relaxed">
               Each module floats independently in the pavilion. Click on a device panel to projects powered by it, implementation summaries, and design notes.

@@ -159,14 +159,14 @@ export default function CentralPlaza({ onNavigate }: CentralPlazaProps) {
         {[...Array(5)].map((_, i) => (
           <motion.div
             key={i}
-            initial={{ y: -50, x: Math.random() * 800, rotate: 0 }}
+            initial={{ y: -50, x: (i * 211) % 800, rotate: 0 }}
             animate={{
               y: "110vh",
-              x: `calc(${Math.random() * 800}px + 100px)`,
+              x: `calc(${(i * 157) % 800}px + 100px)`,
               rotate: 360
             }}
             transition={{
-              duration: 12 + Math.random() * 10,
+              duration: 12 + (i % 4) * 2.5,
               repeat: Infinity,
               ease: "linear",
               delay: i * 3

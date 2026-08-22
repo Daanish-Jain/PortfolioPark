@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Compass, BookOpen, GraduationCap, ArrowLeft, Layers, Target, Coffee } from "lucide-react";
+import {motion, AnimatePresence} from "framer-motion";
+import {Heart, Compass, ArrowLeft, Target, Coffee} from "lucide-react";
 
 interface VisitorCenterProps {
   onBack: () => void;
@@ -45,7 +45,7 @@ export default function VisitorCenter({ onBack }: VisitorCenterProps) {
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
+                  onClick={() => setActiveTab(tab.id as "who" | "timeline" | "values")}
                   className={`w-full p-3 text-left rounded-xl border transition-all cursor-pointer ${
                     activeTab === tab.id
                       ? "border-royal-blue bg-royal-blue/5 text-text-dark"
@@ -83,7 +83,7 @@ export default function VisitorCenter({ onBack }: VisitorCenterProps) {
                 className="space-y-6 flex-1 flex flex-col justify-center"
               >
                 <div className="space-y-2">
-                  <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// EXHIBIT A // THE WELCOME ARCH</span>
+                  <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// EXHIBIT A // THE WELCOME ARCH"}</span>
                   <h2 className="text-3xl font-serif text-text-dark leading-tight">Daanish Jain</h2>
                   <p className="text-sm font-mono text-text-muted italic">AI Engineer & Computer Vision Researcher</p>
                 </div>
@@ -132,7 +132,7 @@ export default function VisitorCenter({ onBack }: VisitorCenterProps) {
                 className="space-y-6 flex-1 flex flex-col justify-center"
               >
                 <div className="space-y-1">
-                  <span className="text-xs font-mono text-soft-emerald uppercase tracking-widest block">// EXHIBIT B // THE TIMELINE WALL</span>
+                  <span className="text-xs font-mono text-soft-emerald uppercase tracking-widest block">{"// EXHIBIT B // THE TIMELINE WALL"}</span>
                   <h2 className="text-3xl font-serif text-text-dark">Academic Journey</h2>
                 </div>
 
@@ -184,7 +184,7 @@ export default function VisitorCenter({ onBack }: VisitorCenterProps) {
                 className="space-y-6 flex-1 flex flex-col justify-center"
               >
                 <div className="space-y-1">
-                  <span className="text-xs font-mono text-warm-gold uppercase tracking-widest block">// EXHIBIT C // THE ARTIFACT TABLE</span>
+                  <span className="text-xs font-mono text-warm-gold uppercase tracking-widest block">{"// EXHIBIT C // THE ARTIFACT TABLE"}</span>
                   <h2 className="text-3xl font-serif text-text-dark">Passions & Core Values</h2>
                 </div>
 

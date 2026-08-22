@@ -71,7 +71,7 @@ export default function HallOfFame({ onBack }: HallOfFameProps) {
       {/* Hall Layout */}
       <div className="max-w-6xl w-full mx-auto my-12 z-10 space-y-10">
         <div className="text-center space-y-3">
-          <span className="text-xs font-mono text-warm-gold uppercase tracking-widest block">// HALL OF ACCOLADES</span>
+          <span className="text-xs font-mono text-warm-gold uppercase tracking-widest block">{"// HALL OF ACCOLADES"}</span>
           <h2 className="text-3xl md:text-5xl font-serif text-text-dark">The Hall of Fame</h2>
           <p className="text-sm text-text-muted max-w-xl mx-auto leading-relaxed">
             Welcome to the Hall of achievements. Walk down the marble column rows and click on the illuminated glass showcases to inspect each award.

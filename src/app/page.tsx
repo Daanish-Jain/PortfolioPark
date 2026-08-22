@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Map, Volume2, VolumeX, Landmark } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 
 // Import Attractions
 import EntranceGates from "@/components/pavilions/EntranceGates";
@@ -35,7 +36,7 @@ class AmbientSynth {
   private ctx: AudioContext | null = null;
   private masterVolume: GainNode | null = null;
   private oscillators: OscillatorNode[] = [];
-  private loopInterval: any = null;
+  private loopInterval: ReturnType<typeof setInterval> | null = null;
   private currentMode: Location = "gates";
 
   constructor() {}
@@ -43,7 +44,7 @@ class AmbientSynth {
   public start() {
     if (this.ctx) return;
     try {
-      this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      this.ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
       this.masterVolume = this.ctx.createGain();
       this.masterVolume.gain.setValueAtTime(0.08, this.ctx.currentTime); // Soft volume
       this.masterVolume.connect(this.ctx.destination);

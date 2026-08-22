@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Compass, ArrowLeft, ShieldAlert, Cpu, Network, ArrowRight } from "lucide-react";
+import {motion} from "framer-motion";
+import {ArrowLeft, ShieldAlert, Cpu, Network, ArrowRight} from "lucide-react";
 import TerraVisionRover from "./TerraVisionRover";
 import SentinelCommand from "./SentinelCommand";
 import VendorBridgeDistrict from "./VendorBridgeDistrict";
@@ -42,7 +42,7 @@ export default function ProjectExpedition({ onBack }: ProjectExpeditionProps) {
       {/* Expedition Station Boarding Area */}
       <div className="max-w-6xl w-full mx-auto my-12 space-y-10 z-10">
         <div className="text-center space-y-3">
-          <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// BOARDING STATION</span>
+          <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// BOARDING STATION"}</span>
           <h2 className="text-3xl md:text-5xl font-serif text-text-dark">Select Your Expedition</h2>
           <p className="text-sm text-text-muted max-w-xl mx-auto leading-relaxed">
             Welcome to the Adventure Expedition Station. We host three interactive software rides representing production software deployments. Select a ride vehicle below.

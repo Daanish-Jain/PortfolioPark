@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, Play, Navigation, AlertTriangle, Cpu, RefreshCw } from "lucide-react";
-import { Github } from "@/components/SocialIcons";
+import {motion} from "framer-motion";
+import {ArrowLeft, Play, RefreshCw} from "lucide-react";
+import {Github} from "@/components/SocialIcons";
 
 interface TerraVisionRoverProps {
   onBack: () => void;
@@ -118,7 +118,7 @@ export default function TerraVisionRover({ onBack }: TerraVisionRoverProps) {
         <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-2 pb-4 border-b border-border-stone/40">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">// PROJECT SPECIFICATION</span>
+              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// PROJECT SPECIFICATION"}</span>
               <h3 className="text-2xl font-serif text-text-dark font-bold">TerraVision</h3>
               <p className="text-xs text-text-muted">Autonomous Flight Path Detection and Overrides</p>
             </div>
