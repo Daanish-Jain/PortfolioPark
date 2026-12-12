@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState, useRef, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useRef, useMemo, useEffect, useCallback, Suspense } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree, useLoader } from "@react-three/fiber";
-import { MeshReflectorMaterial, Sparkles, useGLTF } from "@react-three/drei";
-import { X, ArrowLeft, MapPin, Calendar, ChevronDown, ChevronUp } from "lucide-react";
+import { MeshReflectorMaterial, Sparkles, useGLTF, Html } from "@react-three/drei";
+import { X, ArrowLeft, ArrowRight, MapPin, Calendar, ChevronDown, ChevronUp, User, FolderGit2, Compass } from "lucide-react";
+import { useRouter } from "next/navigation";
+import ParkMapModal from "../ParkMapModal";
 
 // DATA
 
@@ -650,6 +652,31 @@ function GardenEnvironment() {
   );
 }
 
+function EndSign() {
+  return (
+    <group position={[0, 1.5, -139]} rotation={[0, 0, 0]}>
+      <Html transform scale={0.4} center>
+        <a
+          href="https://www.instagram.com/daani_shutters?igsi=MXJ3ZGF6cmNuN3IzYQ==" // REPLACE WITH YOUR EXACT INSTAGRAM URL
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="pointer-events-auto relative px-12 py-8 bg-white/5 backdrop-blur-2xl border border-white/10 text-[#fce7f3] hover:text-white hover:border-white/30 rounded-2xl hover:bg-white/10 transition-all duration-500 hover:scale-105 shadow-[0_8px_32px_rgba(0,0,0,0.4)] flex flex-col items-center gap-4 group"
+        >
+          <span className="font-[family-name:var(--font-playfair)] font-light italic text-4xl md:text-5xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-pink-100 via-white to-pink-100 group-hover:from-white group-hover:to-white transition-all duration-500 drop-shadow-sm">
+            Discover More
+          </span>
+          <div className="w-16 h-[1px] bg-white/30 group-hover:w-48 group-hover:bg-white transition-all duration-700"></div>
+          
+          {/* Hover Tooltip */}
+          <div className="absolute top-[105%] mt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none whitespace-nowrap bg-white/10 border border-white/20 text-white/90 text-xs tracking-widest px-4 py-2 rounded-full font-mono backdrop-blur-md shadow-xl">
+            Clicking will take you to my Insta...
+          </div>
+        </a>
+      </Html>
+    </group>
+  );
+}
+
 // PROGRESS HUD
 
 function ProgressHUD({ progress, total }: { progress: number; total: number }) {
@@ -685,9 +712,20 @@ function ProgressHUD({ progress, total }: { progress: number; total: number }) {
 
 interface PhotographyGardensProps {
   onBack: () => void;
+  onNavigate?: (to: string) => void;
 }
 
-export default function PhotographyGardens({ onBack }: PhotographyGardensProps) {
+export default function PhotographyGardens({ onBack, onNavigate }: PhotographyGardensProps) {
+  const router = useRouter();
+  const [isMapOpen, setIsMapOpen] = useState(false);
+  
+  const handleNavigation = (to: string) => {
+    if (onNavigate) {
+      onNavigate(to);
+    } else {
+      router.push(`/${to === 'home' ? '' : to}`);
+    }
+  };
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const activePhoto = ALL_PHOTOS.find((p) => p.id === focusedId);
   const progressRef = useRef(0);
@@ -732,15 +770,44 @@ export default function PhotographyGardens({ onBack }: PhotographyGardensProps) 
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-[#060c1a]">
-      {/* Back button */}
+      {/* Top Left: About Me Navigation */}
       <div className="absolute top-6 left-6 z-50 pointer-events-auto">
         <button
-          onClick={onBack}
-          className="px-5 py-2.5 bg-[#180a14]/70 backdrop-blur-md border border-pink-500/40 hover:border-pink-300 text-[#fce7f3] hover:text-[#fff0f5] font-mono text-xs rounded-full flex items-center gap-2 transition-all hover:scale-105 shadow-lg cursor-pointer hover:bg-[#250d20]/80 shadow-[0_0_20px_rgba(236,72,153,0.18)]"
+          onClick={() => handleNavigation("about")}
+          className="group relative p-3 rounded-full bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 hover:border-white/30 text-white/70 hover:text-white transition-all duration-300 shadow-lg"
         >
-          <ArrowLeft className="w-4 h-4 text-pink-400" /> Exit Gardens
+          <ArrowLeft className="w-5 h-5" />
+          <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-md opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none whitespace-nowrap">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-white/90">Head back to About me</span>
+          </div>
         </button>
       </div>
+
+      {/* Top Right: Projects Navigation */}
+      <div className="absolute top-6 right-6 z-50 pointer-events-auto">
+        <button
+          onClick={() => handleNavigation("projects")}
+          className="group relative p-3 rounded-full bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 hover:border-white/30 text-white/70 hover:text-white transition-all duration-300 shadow-lg"
+        >
+          <ArrowRight className="w-5 h-5" />
+          <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-md opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none whitespace-nowrap">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-white/90">Move to Projects</span>
+          </div>
+        </button>
+      </div>
+
+      {/* Bottom Left: Map Button */}
+      {!focusedId && (
+        <div className="absolute bottom-6 left-6 z-50 pointer-events-auto">
+          <button
+            onClick={() => setIsMapOpen(true)}
+            className="w-12 h-12 rounded-full bg-[#180a14]/80 backdrop-blur-md border border-pink-500/40 hover:border-pink-300 text-pink-300 hover:text-white flex items-center justify-center transition-all duration-300 hover:scale-110 hover:bg-[#ec4899]/20 shadow-[0_0_20px_rgba(236,72,153,0.2)]"
+            title="Open Park Map"
+          >
+            <Compass className="w-6 h-6 animate-pulse" style={{ animationDuration: '3s' }} />
+          </button>
+        </div>
+      )}
 
       {/* Title Badge */}
       <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
@@ -825,6 +892,17 @@ export default function PhotographyGardens({ onBack }: PhotographyGardensProps) 
         </div>
       </div>
 
+      {/* Map Overlay Modal */}
+      <ParkMapModal
+        isOpen={isMapOpen}
+        onClose={() => setIsMapOpen(false)}
+        onNavigate={(zone) => {
+          setIsMapOpen(false);
+          handleNavigation(zone.id);
+        }}
+        returnLabel="Return to Photography Gardens"
+      />
+
       {/* 3D Canvas */}
       <div id="photo-garden-canvas-container" className="absolute inset-0 z-10">
         <Canvas shadows camera={{ position: [0, 1.9, 5], fov: 65 }} dpr={[1, 1.5]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.35 }}>
@@ -858,21 +936,24 @@ export default function PhotographyGardens({ onBack }: PhotographyGardensProps) 
           <pointLight color="#ffe0a0" intensity={2.5} distance={40} decay={1.2} position={[20, 0.5, -80]} />
           <pointLight color="#ffe0a0" intensity={2.0} distance={40} decay={1.2} position={[-10, 0.5, -120]} />
           <RailCamera progressRef={progressRef} yawRef={yawRef} />
-          <GardenEnvironment />
-          {ALL_PHOTOS.map((photo, i) => {
-            const od = PHOTO_OFFSETS[i];
-            const isActive = focusedId === photo.id;
-            return (
-              <HoloFrame
-                key={photo.id}
-                photo={photo}
-                position={od.position}
-                rotY={od.rotY}
-                isActive={isActive}
-                onClick={() => setFocusedId(isActive ? null : photo.id)}
-              />
-            );
-          })}
+          <Suspense fallback={null}>
+            <GardenEnvironment />
+            {ALL_PHOTOS.map((photo, i) => {
+              const od = PHOTO_OFFSETS[i];
+              const isActive = focusedId === photo.id;
+              return (
+                <HoloFrame
+                  key={photo.id}
+                  photo={photo}
+                  position={od.position}
+                  rotY={od.rotY}
+                  isActive={isActive}
+                  onClick={() => setFocusedId(isActive ? null : photo.id)}
+                />
+              );
+            })}
+            <EndSign />
+          </Suspense>
         </Canvas>
       </div>
     </div>

@@ -120,3 +120,132 @@ body {
   animation: ripple 3s infinite linear;
 }
 
+/* ═══════════════════════════════════════════════
+   DAANISH LAND EXPRESS — MONORAIL ANIMATIONS
+   ═══════════════════════════════════════════════ */
+
+/* Monorail arrival: slides in from left */
+@keyframes monorail-arrive {
+  0% { transform: translateX(-110vw); }
+  100% { transform: translateX(0); }
+}
+.animate-monorail-arrive {
+  animation: monorail-arrive 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* Monorail departure: slides out to right */
+@keyframes monorail-depart {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(110vw); }
+}
+.animate-monorail-depart {
+  animation: monorail-depart 1.8s cubic-bezier(0.55, 0, 0.1, 1) forwards;
+}
+
+/* Window scenery — idle slow drift */
+@keyframes scenery-idle {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-scenery-idle {
+  animation: scenery-idle 120s linear infinite;
+}
+
+/* Window scenery — traveling fast */
+@keyframes scenery-travel {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-scenery-travel {
+  animation: scenery-travel 3.5s linear infinite;
+}
+
+/* Window scenery — decelerating */
+@keyframes scenery-slow {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-scenery-slow {
+  animation: scenery-slow 18s linear infinite;
+}
+
+/* Route map unfold from ceiling */
+@keyframes map-unfold {
+  0% { transform: scaleY(0); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+.animate-map-unfold {
+  transform-origin: top center;
+  animation: map-unfold 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* LED dot pulse on route display */
+@keyframes led-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 4px 2px rgba(201, 168, 76, 0.8); }
+  50% { opacity: 0.4; box-shadow: 0 0 2px 1px rgba(201, 168, 76, 0.3); }
+}
+.animate-led-pulse {
+  animation: led-pulse 1.2s ease-in-out infinite;
+}
+
+/* Cabin gentle sway when idle */
+@keyframes cabin-sway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  33% { transform: rotate(0.12deg) translateY(-1px); }
+  66% { transform: rotate(-0.12deg) translateY(0.5px); }
+}
+.animate-cabin-sway {
+  animation: cabin-sway 8s ease-in-out infinite;
+}
+
+/* Cabin travel vibration */
+@keyframes cabin-vibrate {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-1.5px); }
+  75% { transform: translateY(1.5px); }
+}
+.animate-cabin-vibrate {
+  animation: cabin-vibrate 0.15s linear infinite;
+}
+
+/* Brass handle sway */
+@keyframes handle-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+.animate-handle-sway {
+  animation: handle-sway 2.8s ease-in-out infinite;
+}
+
+.animate-handle-sway-travel {
+  animation: handle-sway 0.6s ease-in-out infinite;
+}
+
+/* Station glow pulse */
+@keyframes station-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(201, 168, 76, 0.3); }
+}
+.animate-station-glow {
+  animation: station-glow 1.5s ease-in-out infinite;
+}
+
+/* Exterior platform light bar shimmer */
+@keyframes platform-shimmer {
+  0% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.4; }
+}
+.animate-platform-shimmer {
+  animation: platform-shimmer 3s ease-in-out infinite;
+}
+
+/* Stars/particles twinkling in background */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.3); }
+}
+.animate-twinkle {
+  animation: twinkle ease-in-out infinite;
+}

@@ -2,12 +2,11 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Map, Volume2, VolumeX, Landmark } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
 
-// Import Attractions
-import EntranceGates from "@/components/pavilions/EntranceGates";
-import CentralPlaza from "@/components/pavilions/CentralPlaza";
+// Import MonorailHub (replaces EntranceGates + CentralPlaza)
+import MonorailHub from "@/components/MonorailHub";
+
+// Import Pavilion Attractions
 import VisitorCenter from "@/components/pavilions/VisitorCenter";
 import TechPavilion from "@/components/pavilions/TechPavilion";
 import ProjectExpedition from "@/components/pavilions/ProjectExpedition";
@@ -18,135 +17,110 @@ import CommunitySquare from "@/components/pavilions/CommunitySquare";
 import HallOfFame from "@/components/pavilions/HallOfFame";
 import GrandExitStation from "@/components/pavilions/GrandExitStation";
 
-type Location = 
-  | "gates" 
-  | "plaza" 
-  | "about" 
-  | "tech" 
-  | "projects" 
-  | "experience" 
-  | "photography" 
-  | "art" 
-  | "leadership" 
-  | "achievements" 
+type Location =
+  | "hub"
+  | "about"
+  | "tech"
+  | "projects"
+  | "experience"
+  | "photography"
+  | "art"
+  | "leadership"
+  | "achievements"
   | "contact";
 
-// Custom Web Audio API ambient synthesizer
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── AUDIO VOLUME CONFIGURATION (Line 36) ────────────────────────────────────
+// Change AUDIO_VOLUME between 0.0 (silent) and 1.0 (maximum)
+// ══════════════════════════════════════════════════════════════════════════════
+const AUDIO_VOLUME = 0.0; // <-- ADJUST MASTER VOLUME HERE (0.0 to 1.0)
+
 class AmbientSynth {
   private ctx: AudioContext | null = null;
   private masterVolume: GainNode | null = null;
   private oscillators: OscillatorNode[] = [];
   private loopInterval: ReturnType<typeof setInterval> | null = null;
-  private currentMode: Location = "gates";
-
-  constructor() {}
+  private currentMode: Location = "hub";
 
   public start() {
     if (this.ctx) return;
     try {
       this.ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
       this.masterVolume = this.ctx.createGain();
-      this.masterVolume.gain.setValueAtTime(0.08, this.ctx.currentTime); // Soft volume
+
+      // Set Master Volume from config constant
+      this.masterVolume.gain.setValueAtTime(AUDIO_VOLUME, this.ctx.currentTime);
       this.masterVolume.connect(this.ctx.destination);
-      this.runSoundscapeLoop();
-    } catch (e) {
-      console.error("Audio Context could not initialize", e);
-    }
+      this.runLoop();
+    } catch (e) { console.error("Audio init failed", e); }
   }
 
   public stop() {
     if (this.loopInterval) clearInterval(this.loopInterval);
-    this.oscillators.forEach(osc => {
-      try { osc.stop(); } catch(e){}
-    });
+    this.oscillators.forEach(o => { try { o.stop(); } catch (e) { } });
     this.oscillators = [];
-    if (this.ctx) {
-      this.ctx.close();
-      this.ctx = null;
+    if (this.ctx) { this.ctx.close(); this.ctx = null; }
+  }
+
+  public setVolume(vol: number) {
+    if (this.ctx && this.masterVolume) {
+      this.masterVolume.gain.setValueAtTime(Math.max(0, Math.min(1, vol)), this.ctx.currentTime);
     }
   }
 
-  public setMode(mode: Location) {
-    this.currentMode = mode;
-  }
+  public setMode(mode: Location) { this.currentMode = mode; }
 
   private playTone(freq: number, duration: number, type: OscillatorType = "sine") {
     if (!this.ctx || !this.masterVolume) return;
-    
     const osc = this.ctx.createOscillator();
-    const gainNode = this.ctx.createGain();
-    
+    const gain = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-    
-    gainNode.gain.setValueAtTime(0.01, this.ctx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.2, this.ctx.currentTime + 0.1);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration - 0.1);
-    
-    osc.connect(gainNode);
-    gainNode.connect(this.masterVolume);
-    
+    gain.gain.setValueAtTime(0.01, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, this.ctx.currentTime + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration - 0.1);
+    osc.connect(gain);
+    gain.connect(this.masterVolume);
     osc.start();
     osc.stop(this.ctx.currentTime + duration);
     this.oscillators.push(osc);
-    
-    // Clean up oscillator array
-    setTimeout(() => {
-      this.oscillators = this.oscillators.filter(o => o !== osc);
-    }, duration * 1000 + 100);
+    setTimeout(() => { this.oscillators = this.oscillators.filter(o => o !== osc); }, duration * 1000 + 100);
   }
 
-  private runSoundscapeLoop() {
+  private runLoop() {
     let tick = 0;
     this.loopInterval = setInterval(() => {
       if (!this.ctx) return;
-      
-      // Dynamic notes based on location mode
-      if (this.currentMode === "gates" || this.currentMode === "plaza") {
-        // Slow orchestral chimes (Warm Major 7th arpeggio)
-        const notes = [261.63, 329.63, 392.00, 493.88]; // C Maj7
-        const note = notes[tick % notes.length];
-        this.playTone(note, 4, "sine");
-      } else if (this.currentMode === "tech") {
-        // High-tech pulse (electric sine/triangle tone)
-        const notes = [293.66, 349.23, 440.00, 523.25]; // Dm7
-        const note = notes[tick % notes.length];
-        this.playTone(note, 2, "triangle");
-      } else if (this.currentMode === "photography") {
-        // High flute-like chime representing nature
-        const notes = [329.63, 392.00, 493.88, 587.33]; // Em7
-        const note = notes[tick % notes.length];
-        this.playTone(note, 3, "sine");
-      } else if (this.currentMode === "art") {
-        // Soft deep piano note
-        const notes = [220.00, 261.63, 329.63, 392.00]; // Am7
-        const note = notes[tick % notes.length];
-        this.playTone(note, 5, "sine");
-      } else {
-        // General relaxing chords
-        const notes = [261.63, 329.63, 392.00, 440.00]; // C6
-        const note = notes[tick % notes.length];
-        this.playTone(note, 4, "sine");
-      }
+      const modeNotes: Record<Location, [number[], number, OscillatorType]> = {
+        hub: [[261.63, 329.63, 392.00, 493.88], 4, "sine"],
+        about: [[261.63, 329.63, 392.00, 493.88], 4, "sine"],
+        tech: [[293.66, 349.23, 440.00, 523.25], 2, "triangle"],
+        projects: [[261.63, 329.63, 392.00, 440.00], 3, "sine"],
+        experience: [[261.63, 329.63, 392.00, 440.00], 3, "sine"],
+        photography: [[329.63, 392.00, 493.88, 587.33], 3, "sine"],
+        art: [[220.00, 261.63, 329.63, 392.00], 5, "sine"],
+        leadership: [[261.63, 329.63, 392.00, 440.00], 4, "sine"],
+        achievements: [[261.63, 329.63, 392.00, 440.00], 4, "sine"],
+        contact: [[261.63, 329.63, 392.00, 440.00], 4, "sine"],
+      };
+      const [notes, dur, type] = modeNotes[this.currentMode] ?? modeNotes.hub;
+      this.playTone(notes[tick % notes.length], dur, type);
       tick++;
     }, 2000);
   }
 }
 
+// ─── Home ─────────────────────────────────────────────────────────────────────
 export default function Home() {
-  const [activeLocation, setActiveLocation] = useState<Location>("gates");
-  const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
-  const [targetLocation, setTargetLocation] = useState<Location | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
-  
+  const [activeLocation, setActiveLocation] = useState<Location>("hub");
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [hasEnteredMonorail, setHasEnteredMonorail] = useState(false);
   const synthRef = useRef<AmbientSynth | null>(null);
 
-  // Initialize Audio Synth
   useEffect(() => {
     synthRef.current = new AmbientSynth();
-    return () => {
-      synthRef.current?.stop();
-    };
+    return () => { synthRef.current?.stop(); };
   }, []);
 
   const toggleSound = () => {
@@ -160,246 +134,135 @@ export default function Home() {
     }
   };
 
-  const handleNavigation = (to: Location) => {
-    if (to === activeLocation) return;
-    setTargetLocation(to);
+  // Called by MonorailHub when a station is selected
+  const handleNavigation = (to: Location | string) => {
+    const dest = to as Location;
+    if (dest === activeLocation) return;
+    setHasEnteredMonorail(true);
+    synthRef.current?.setMode(dest);
     setIsTransitioning(true);
-    synthRef.current?.setMode(to);
-
-    // After transition overlay is fully visible, swap screen
-    setTimeout(() => {
-      setActiveLocation(to);
-    }, 1200);
-
-    // Fade out transition overlay
-    setTimeout(() => {
-      setIsTransitioning(false);
-      setTargetLocation(null);
-    }, 2400);
+    setTimeout(() => { setActiveLocation(dest); }, 800);
+    setTimeout(() => { setIsTransitioning(false); }, 1600);
   };
 
-  // Get human friendly travel method name
-  const getTransitionMethod = (to: Location) => {
-    switch (to) {
-      case "about": return "Walking along the Garden Pathway...";
-      case "tech": return "Boarding the Tech Monorail...";
-      case "projects": return "Entering the Adventure Expedition Rail...";
-      case "experience": return "Taking the Glass Elevator to the Experience Pavilion...";
-      case "photography": return "Crossing the Wooden Bridge to the Gardens...";
-      case "art": return "Walking through the Museum Marble Archways...";
-      case "leadership": return "Strolling into the Community Square Village...";
-      case "achievements": return "Entering the Corridor of Fame...";
-      case "contact": return "Heading towards the Grand Exit Platform...";
-      case "plaza": return "Returning to the Central Plaza Hub...";
-      default: return "Traveling through the park...";
-    }
+  // Called by any pavilion "Back" button — returns straight to monorail interior carriage
+  const handleBack = () => {
+    setHasEnteredMonorail(true);
+    synthRef.current?.setMode("hub");
+    setIsTransitioning(true);
+    setTimeout(() => { setActiveLocation("hub"); }, 600);
+    setTimeout(() => { setIsTransitioning(false); }, 1400);
   };
 
   return (
-    <div className="relative min-h-screen bg-stone-cream text-text-dark font-sans selection:bg-royal-blue selection:text-white antialiased overflow-x-hidden">
-      
-      {/* Dynamic Sound status display on screen */}
-      {activeLocation !== "gates" && (
-        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
-          <button
-            onClick={toggleSound}
-            className="p-3 rounded-full bg-white border border-border-stone hover:border-royal-blue text-text-muted hover:text-royal-blue shadow-sm flex items-center justify-center cursor-pointer transition-all active:scale-95"
-          >
-            {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-royal-blue animate-pulse" />
-            ) : (
-              <VolumeX className="w-4 h-4" />
-            )}
-          </button>
-        </div>
-      )}
+    <div style={{ position: "relative", minHeight: "100vh", background: "#F4F1EA", overflow: "hidden" }}>
 
-      {/* Persistent Park Map HUD Overlay */}
-      {activeLocation !== "gates" && activeLocation !== "plaza" && (
-        <div className="fixed bottom-4 left-4 z-40">
-          <button
-            onClick={() => handleNavigation("plaza")}
-            className="px-4 py-2 bg-white border border-border-stone hover:border-royal-blue text-text-dark font-mono text-xs rounded-full shadow-sm flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            <Map className="w-3.5 h-3.5 text-royal-blue" /> PARK MAP
-          </button>
-        </div>
-      )}
-
-      {/* Main Attraction Screens State Machine */}
-      <main className="w-full min-h-screen">
+      {/* ── MAIN SCREENS ──────────────────────────────────────────────────── */}
+      <main style={{ width: "100%", minHeight: "100vh" }}>
         <AnimatePresence mode="wait">
-          {activeLocation === "gates" && (
-            <motion.div
-              key="gates"
-              initial={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <EntranceGates 
-                onEnter={() => handleNavigation("plaza")} 
-                soundEnabled={soundEnabled} 
-                toggleSound={toggleSound} 
-              />
-            </motion.div>
-          )}
 
-          {activeLocation === "plaza" && (
+          {/* MONORAIL HUB */}
+          {activeLocation === "hub" && (
             <motion.div
-              key="plaza"
+              key="hub"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <CentralPlaza onNavigate={(loc) => handleNavigation(loc as Location)} />
+              <MonorailHub
+                initialStage={hasEnteredMonorail ? "interior" : "closed"}
+                onEnter={() => setHasEnteredMonorail(true)}
+                onNavigate={handleNavigation}
+                soundEnabled={soundEnabled}
+                toggleSound={toggleSound}
+              />
             </motion.div>
           )}
 
           {activeLocation === "about" && (
-            <motion.div
-              key="about"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <VisitorCenter onBack={() => handleNavigation("plaza")} />
+            <motion.div key="about" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <VisitorCenter onBack={handleBack} onNavigate={handleNavigation} />
             </motion.div>
           )}
 
           {activeLocation === "tech" && (
-            <motion.div
-              key="tech"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <TechPavilion onBack={() => handleNavigation("plaza")} />
+            <motion.div key="tech" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <TechPavilion onBack={handleBack} />
             </motion.div>
           )}
 
           {activeLocation === "projects" && (
-            <motion.div
-              key="projects"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <ProjectExpedition onBack={() => handleNavigation("plaza")} />
+            <motion.div key="projects" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <ProjectExpedition onBack={handleBack} />
             </motion.div>
           )}
 
           {activeLocation === "experience" && (
-            <motion.div
-              key="experience"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <ExperiencePavilion onBack={() => handleNavigation("plaza")} />
+            <motion.div key="experience" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <ExperiencePavilion onBack={handleBack} />
             </motion.div>
           )}
 
           {activeLocation === "photography" && (
-            <motion.div
-              key="photography"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <PhotographyGardens onBack={() => handleNavigation("plaza")} />
+            <motion.div key="photography" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <PhotographyGardens onBack={handleBack} onNavigate={handleNavigation} />
             </motion.div>
           )}
 
           {activeLocation === "art" && (
-            <motion.div
-              key="art"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <ArtMuseum onBack={() => handleNavigation("plaza")} />
+            <motion.div key="art" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <ArtMuseum onBack={handleBack} />
             </motion.div>
           )}
 
           {activeLocation === "leadership" && (
-            <motion.div
-              key="leadership"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <CommunitySquare onBack={() => handleNavigation("plaza")} />
+            <motion.div key="leadership" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <CommunitySquare onBack={handleBack} />
             </motion.div>
           )}
 
           {activeLocation === "achievements" && (
-            <motion.div
-              key="achievements"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <HallOfFame onBack={() => handleNavigation("plaza")} />
+            <motion.div key="achievements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <HallOfFame onBack={handleBack} />
             </motion.div>
           )}
 
           {activeLocation === "contact" && (
-            <motion.div
-              key="contact"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <GrandExitStation onBack={() => handleNavigation("plaza")} />
+            <motion.div key="contact" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <GrandExitStation onBack={handleBack} />
             </motion.div>
           )}
+
         </AnimatePresence>
       </main>
 
-      {/* Grand Spatial Travel Transition Overlay */}
+      {/* ── TRANSITION OVERLAY (for pavilion → pavilion) ──────────────────── */}
       <AnimatePresence>
-        {isTransitioning && targetLocation && (
+        {isTransitioning && activeLocation !== "hub" && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="fixed inset-0 bg-[#FAF8F4] z-50 flex flex-col items-center justify-center font-sans"
+            transition={{ duration: 0.3 }}
+            style={{
+              position: "fixed", inset: 0, zIndex: 50,
+              background: "#0D0B08",
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+              gap: "12px",
+            }}
           >
-            {/* Visual traveling effect */}
-            <div className="relative w-48 h-1 overflow-hidden bg-border-stone rounded-full mb-6">
-              <motion.div
-                className="absolute top-0 left-0 h-full bg-royal-blue rounded-full"
-                initial={{ x: "-100%" }}
-                animate={{ x: "100%" }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                style={{ width: "60%" }}
-              />
+            <div style={{ width: "1px", height: "40px", background: "linear-gradient(to bottom, transparent, #C9A84C, transparent)", marginBottom: "4px" }} />
+            <span style={{ fontFamily: "monospace", fontSize: "9px", letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(201,168,76,0.6)" }}>
+              Daanish Land Express
+            </span>
+            <div style={{ display: "flex", gap: "6px" }}>
+              {[0, 1, 2].map(i => (
+                <motion.div key={i} style={{ width: "4px", height: "4px", borderRadius: "50%", background: "#C9A84C" }}
+                  animate={{ opacity: [0.2, 1, 0.2] }}
+                  transition={{ duration: 1, repeat: Infinity, delay: i * 0.25 }} />
+              ))}
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-center space-y-1.5"
-            >
-              <h3 className="font-serif text-lg text-text-dark font-semibold">
-                {getTransitionMethod(targetLocation)}
-              </h3>
-              <p className="text-[10px] uppercase font-mono text-text-muted tracking-widest">
-                Connecting Pathways &bull; Please Stand Clear
-              </p>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,141 +1,292 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, Briefcase, GraduationCap, Award, Play } from "lucide-react";
-import StatsCounter from "../StatsCounter";
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Landmark, BookOpen, Compass, Trees, Train, Sparkles, Layers } from "lucide-react";
+
+import AcademyArrival from "./academy/AcademyArrival";
+import AcademyGrandHall from "./academy/AcademyGrandHall";
+import ResearchChamber from "./academy/ResearchChamber";
+import ReflectiveRoom from "./academy/ReflectiveRoom";
+import AcademyLibrary from "./academy/AcademyLibrary";
+import AcademyCourtyard from "./academy/AcademyCourtyard";
+import AcademyCutawayViewer from "./academy/AcademyCutawayViewer";
+
+type AcademyRoom =
+  | "arrival"
+  | "grand-hall"
+  | "research-chamber"
+  | "reflective-room"
+  | "library"
+  | "courtyard"
+  | "cutaway";
 
 interface ExperiencePavilionProps {
   onBack: () => void;
 }
 
 export default function ExperiencePavilion({ onBack }: ExperiencePavilionProps) {
+  const [currentRoom, setCurrentRoom] = useState<AcademyRoom>("arrival");
+  const [targetExhibitIndex, setTargetExhibitIndex] = useState<number>(0);
+
+  const roomNames: Record<AcademyRoom, string> = {
+    arrival: "ARRIVAL // THE ACADEMY STATION",
+    "grand-hall": "GRAND HALL // CENTRAL ROTUNDA",
+    "research-chamber": "WEST WING // IIT DELHI RESEARCH CHAMBER",
+    "reflective-room": "GALLERY // WHAT THE EXPERIENCE TAUGHT ME",
+    library: "EAST WING // THE ACADEMY LIBRARY",
+    courtyard: "SOUTH CLOISTER // COURTYARD & MONORAIL STATION",
+    cutaway: "SPATIAL BLUEPRINT // ARCHITECTURAL CUTAWAY"
+  };
+
+  const handleNavigateFromCutaway = (
+    room: "arrival" | "grand-hall" | "research-chamber" | "reflective-room" | "library" | "courtyard",
+    exhibitIndex?: number
+  ) => {
+    if (exhibitIndex !== undefined) {
+      setTargetExhibitIndex(exhibitIndex);
+    }
+    setCurrentRoom(room);
+  };
+
   return (
-    <div className="relative w-full min-h-screen py-16 px-4 md:px-8 bg-stone-cream font-sans bg-wood-pattern flex flex-col justify-between">
-      {/* Top HUD */}
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-between z-10">
-        <button
-          onClick={onBack}
-          className="px-4 py-2 border border-border-stone hover:border-royal-blue bg-white text-text-dark font-mono text-xs rounded-full flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Plaza
-        </button>
-        <span className="text-[10px] font-mono tracking-widest text-text-muted bg-white px-3 py-1 border border-border-stone rounded-full uppercase">
-          ATTRACTION // EXPERIENCE PAVILION
-        </span>
-      </div>
+    <div className="relative w-full min-h-screen bg-[#FAF8F4] text-[#2A2621] font-sans flex flex-col justify-between overflow-x-hidden selection:bg-[#C9A84C]/30">
+      
+      {/* Background Architectural Blueprint Pattern */}
+      <div className="fixed inset-0 bg-[radial-gradient(#8A5A36_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.035] pointer-events-none" />
 
-      {/* Main Experience Layout */}
-      <div className="max-w-6xl w-full mx-auto my-12 grid grid-cols-1 lg:grid-cols-3 gap-8 z-10 items-stretch">
-        
-        {/* Left Side: Summary & Key Metrics */}
-        <div className="lg:col-span-1 p-6 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// NUMERICAL LOGS"}</span>
-              <h2 className="text-3xl font-serif text-text-dark">Metrics Core</h2>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Quantitative tracking of projects, leadership, and research outputs compiled during the academic track.
-              </p>
+      {/* Floating Sunbeam Particle Accents */}
+      <div
+        className="fixed top-0 right-1/4 w-[500px] h-[500px] rounded-full pointer-events-none opacity-20 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(254, 235, 160, 0.7) 0%, transparent 70%)" }}
+      />
+
+      {/* ─── TOP HUD NAVIGATION ─── */}
+      {currentRoom !== "arrival" && (
+        <header className="sticky top-0 z-40 w-full bg-[#FAF8F4]/90 backdrop-blur-md border-b border-[#E8E2D6] px-4 md:px-8 py-3">
+          <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-3">
+            
+            {/* Back Button */}
+            <button
+              onClick={onBack}
+              className="px-3.5 py-1.5 border border-[#D5CEC2] hover:border-[#8A5A36] bg-white text-[#2A2621] font-mono text-xs rounded-full flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Daanish Land Monorail</span>
+            </button>
+
+            {/* Breadcrumb Indicator */}
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#8A5A36] animate-pulse" />
+              <span className="text-[10px] font-mono tracking-widest text-[#6E685C] bg-[#F4EFE6] px-3 py-1 border border-[#D5CEC2] rounded-full uppercase">
+                {roomNames[currentRoom]}
+              </span>
             </div>
 
-            {/* Metrics list */}
-            <div className="grid grid-cols-2 gap-4 pt-2">
-              {[
-                { label: "Projects Completed", value: 12, suffix: "+" },
-                { label: "Research Posts", value: 2, suffix: "" },
-                { label: "Leadership Roles", value: 3, suffix: "" },
-                { label: "Tools Mastered", value: 20, suffix: "+" }
-              ].map((metric, i) => (
-                <div key={i} className="p-4 bg-stone-cream rounded-xl border border-border-stone space-y-1">
-                  <div className="text-2xl font-black text-royal-blue font-mono">
-                    <StatsCounter value={metric.value} suffix={metric.suffix} />
-                  </div>
-                  <p className="text-[9px] uppercase font-mono text-text-muted tracking-wider leading-tight">
-                    {metric.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-4 bg-stone-cream/60 border border-border-stone/60 rounded-xl mt-6">
-            <h4 className="text-[10px] font-mono text-text-dark font-bold uppercase tracking-wider">
-              Research Focus
-            </h4>
-            <p className="text-[10px] text-text-muted leading-relaxed mt-1">
-              Evaluating the performance tradeoffs of Visual Transformer backbones against standard convolutional nets on restricted Edge devices.
-            </p>
-          </div>
-        </div>
-
-        {/* Right Side: Timeline of Internships & Positions */}
-        <div className="lg:col-span-2 p-6 md:p-8 rounded-2xl bg-white border border-border-stone shadow-sm flex flex-col justify-between">
-          <div className="space-y-6">
-            <div className="space-y-2 pb-4 border-b border-border-stone/40">
-              <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// PHYSICAL STATIONS"}</span>
-              <h3 className="text-2xl font-serif text-text-dark font-bold">Research & Career History</h3>
-              <p className="text-xs text-text-muted">A timeline of positions and internships.</p>
-            </div>
-
-            {/* Timelines */}
-            <div className="relative border-l border-border-stone pl-6 space-y-8 py-2">
+            {/* Quick Room & Cutaway Switchers */}
+            <div className="flex items-center gap-1">
               
-              {/* IIT Delhi */}
-              <div className="relative space-y-2">
-                <div className="absolute top-1.5 -left-[29px] w-3.5 h-3.5 rounded-full bg-white border-2 border-royal-blue flex items-center justify-center">
-                  <span className="w-1.5 h-1.5 rounded-full bg-royal-blue" />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-sm font-bold text-text-dark font-serif flex items-center gap-1.5">
-                    IoT Research Intern <span className="text-xs text-royal-blue">@ IIT Delhi</span>
-                  </h4>
-                  <span className="text-[9px] font-mono text-text-muted bg-stone-cream px-2 py-0.5 border border-border-stone rounded">
-                    May 2025 - July 2025
-                  </span>
-                </div>
-                <div className="text-xs text-text-muted space-y-2 leading-relaxed">
-                  <p>
-                    Collaborated on autonomous vehicle path detection pipelines inside the Computer Science department. Trained models to detect roadway vectors and lane deviations.
-                  </p>
-                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-text-muted">
-                    <li>Benchmarked model architectures in CARLA simulators to evaluate navigation confidence.</li>
-                    <li>Connected simulated sensor feeds to ROS autopilot overrides.</li>
-                  </ul>
-                </div>
-              </div>
+              {/* Cutaway Blueprint Button */}
+              <button
+                onClick={() => setCurrentRoom("cutaway")}
+                title="Architectural Cutaway (Dollhouse Model)"
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+                  currentRoom === "cutaway"
+                    ? "bg-[#8A5A36] text-white border-[#8A5A36] shadow-sm"
+                    : "bg-white text-[#8A5A36] border-[#D5CEC2] hover:border-[#8A5A36]"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5 text-[#C9A84C]" />
+                <span className="hidden md:inline">Cutaway Blueprint</span>
+              </button>
 
-              {/* B.Tech */}
-              <div className="relative space-y-2">
-                <div className="absolute top-1.5 -left-[29px] w-3.5 h-3.5 rounded-full bg-white border-2 border-soft-emerald flex items-center justify-center">
-                  <span className="w-1.5 h-1.5 rounded-full bg-soft-emerald" />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-sm font-bold text-text-dark font-serif flex items-center gap-1.5">
-                    B.Tech Computer Science <span className="text-xs text-soft-emerald">@ CSE Department</span>
-                  </h4>
-                  <span className="text-[9px] font-mono text-text-muted bg-stone-cream px-2 py-0.5 border border-border-stone rounded">
-                    2022 - Present
-                  </span>
-                </div>
-                <p className="text-xs text-text-muted leading-relaxed">
-                  Acquired extensive theoretical foundation in robotics path planning networks, deep learning algorithms, computer systems, and custom graphic renderings.
-                </p>
-              </div>
+              <button
+                onClick={() => setCurrentRoom("grand-hall")}
+                title="Grand Hall"
+                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                  currentRoom === "grand-hall"
+                    ? "bg-[#8A5A36] text-white border-[#8A5A36]"
+                    : "bg-white text-[#6E685C] border-[#D5CEC2] hover:border-[#8A5A36]"
+                }`}
+              >
+                <Landmark className="w-3.5 h-3.5" />
+              </button>
 
+              <button
+                onClick={() => setCurrentRoom("research-chamber")}
+                title="IIT Delhi Research Chamber"
+                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                  currentRoom === "research-chamber"
+                    ? "bg-[#8A5A36] text-white border-[#8A5A36]"
+                    : "bg-white text-[#6E685C] border-[#D5CEC2] hover:border-[#8A5A36]"
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                onClick={() => setCurrentRoom("library")}
+                title="Academy Library"
+                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                  currentRoom === "library"
+                    ? "bg-[#8A5A36] text-white border-[#8A5A36]"
+                    : "bg-white text-[#6E685C] border-[#D5CEC2] hover:border-[#8A5A36]"
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                onClick={() => setCurrentRoom("courtyard")}
+                title="Academy Courtyard & Station"
+                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                  currentRoom === "courtyard"
+                    ? "bg-[#8A5A36] text-white border-[#8A5A36]"
+                    : "bg-white text-[#6E685C] border-[#D5CEC2] hover:border-[#8A5A36]"
+                }`}
+              >
+                <Train className="w-3.5 h-3.5" />
+              </button>
             </div>
-          </div>
 
-          <div className="text-[9px] font-mono text-text-muted border-t border-border-stone/40 pt-4 text-center">
-            EXPERIENCE REGISTRY MODULE
           </div>
-        </div>
-      </div>
+        </header>
+      )}
 
-      {/* Footer */}
-      <div className="max-w-6xl w-full mx-auto text-center py-4 border-t border-border-stone/40 text-[10px] font-mono text-text-muted">
-        Experience Pavilion // Quantitative & Qualitative career log.
-      </div>
+      {/* ─── MAIN ATTRACTION CHAMBERS ─── */}
+      <main className={`w-full flex-1 ${currentRoom === "arrival" ? "" : "py-8 px-4 md:px-8"}`}>
+        <AnimatePresence mode="wait">
+          
+          {/* 1. Cinematic Arrival */}
+          {currentRoom === "arrival" && (
+            <motion.div
+              key="arrival"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <AcademyArrival onCompleteArrival={() => setCurrentRoom("grand-hall")} onBack={onBack} />
+            </motion.div>
+          )}
+
+          {/* 2. Architectural Cutaway View */}
+          {currentRoom === "cutaway" && (
+            <motion.div
+              key="cutaway"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.4 }}
+              className="max-w-6xl w-full mx-auto"
+            >
+              <AcademyCutawayViewer
+                onNavigateRoom={handleNavigateFromCutaway}
+                onClose={() => setCurrentRoom("grand-hall")}
+              />
+            </motion.div>
+          )}
+
+          {/* 3. The Grand Hall */}
+          {currentRoom === "grand-hall" && (
+            <motion.div
+              key="grand-hall"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.4 }}
+            >
+              <AcademyGrandHall
+                onEnterResearchChamber={() => setCurrentRoom("research-chamber")}
+                onEnterLibrary={() => setCurrentRoom("library")}
+                onEnterReflectiveRoom={() => setCurrentRoom("reflective-room")}
+                onEnterCourtyard={() => setCurrentRoom("courtyard")}
+                onOpenCutaway={() => setCurrentRoom("cutaway")}
+              />
+            </motion.div>
+          )}
+
+          {/* 4. Central Research Chamber (IIT Delhi) */}
+          {currentRoom === "research-chamber" && (
+            <motion.div
+              key="research-chamber"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.4 }}
+            >
+              <ResearchChamber
+                onBackToHall={() => setCurrentRoom("grand-hall")}
+                onGoToReflectiveRoom={() => setCurrentRoom("reflective-room")}
+                onOpenCutaway={() => setCurrentRoom("cutaway")}
+                initialExhibitIndex={targetExhibitIndex}
+              />
+            </motion.div>
+          )}
+
+          {/* 5. Reflective Gallery */}
+          {currentRoom === "reflective-room" && (
+            <motion.div
+              key="reflective-room"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.4 }}
+            >
+              <ReflectiveRoom
+                onBackToChamber={() => setCurrentRoom("research-chamber")}
+                onGoToLibrary={() => setCurrentRoom("library")}
+                onGoToCourtyard={() => setCurrentRoom("courtyard")}
+              />
+            </motion.div>
+          )}
+
+          {/* 6. The Academy Library */}
+          {currentRoom === "library" && (
+            <motion.div
+              key="library"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.4 }}
+            >
+              <AcademyLibrary
+                onBackToHall={() => setCurrentRoom("grand-hall")}
+                onGoToCourtyard={() => setCurrentRoom("courtyard")}
+              />
+            </motion.div>
+          )}
+
+          {/* 7. The Courtyard & Monorail Station */}
+          {currentRoom === "courtyard" && (
+            <motion.div
+              key="courtyard"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.4 }}
+            >
+              <AcademyCourtyard
+                onBackToHall={() => setCurrentRoom("grand-hall")}
+                onEnterResearchChamber={() => setCurrentRoom("research-chamber")}
+                onReturnToMonorail={onBack}
+              />
+            </motion.div>
+          )}
+
+        </AnimatePresence>
+      </main>
+
+      {/* ─── FOOTER HUD ─── */}
+      {currentRoom !== "arrival" && (
+        <footer className="w-full border-t border-[#E8E2D6] py-4 px-4 text-center text-[10px] font-mono text-[#8C8476] bg-[#FAF8F4]">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>THE ACADEMY // Experience & Research Attraction</span>
+            <span>Daanish Land · Amusement Park Portfolio</span>
+          </div>
+        </footer>
+      )}
+
     </div>
   );
 }

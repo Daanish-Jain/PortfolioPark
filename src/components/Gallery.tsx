@@ -18,83 +18,83 @@ export interface GalleryItem {
 const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "photo-1",
-    title: "Urban Shadows",
+    title: "Never Too Old to Learn",
     category: "Street",
-    image: "/gallery/street-1.jpg",
-    location: "Tokyo, Japan",
-    date: "Nov 2025",
+    image: "/gallery/road (1).jpg",
+    location: "Pondicherry, India",
+    date: "Mar 2025",
     cameraSettings: "35mm • f/2.0 • ISO 400 • 1/250s",
-    description: "Chiaroscuro lighting casting long dramatic shadows across a rainy street in Shibuya."
+    description: "Walking the alleyways of Pondicherry at noon, a man engulfed in gaining more knowledge."
   },
   {
     id: "photo-2",
-    title: "Celestial Peaks",
-    category: "Landscape",
-    image: "/gallery/landscape-1.jpg",
-    location: "Himachal Pradesh, India",
-    date: "Jan 2026",
+    title: "City Rush",
+    category: "Architecture",
+    image: "/gallery/Architecture.jpg",
+    location: "Jaipur, Rajasthan",
+    date: "Mar 2026",
     cameraSettings: "24mm • f/8.0 • ISO 100 • 1/100s",
-    description: "Snow-capped Himalayan ridge catching the first golden rays of dawn."
+    description: "Double exposure visual study mimicking what city's rush can do to you as the sun sets."
   },
   {
     id: "photo-3",
-    title: "Brutalist Geometry",
+    title: "The Infamous Pagoda and Mt. Fuji",
     category: "Architecture",
-    image: "/gallery/architecture-1.jpg",
-    location: "New Delhi, India",
-    date: "Aug 2025",
-    cameraSettings: "50mm • f/4.0 • ISO 200 • 1/500s",
-    description: "High-contrast geometric study of concrete structures and stark shadows."
+    image: "/gallery/Architecture-2.jpg",
+    location: "Japan",
+    date: "Apr 2026",
+    cameraSettings: "16mm • f/11 • ISO 100 • 0.5s",
+    description: "The mountain hidden partly behind clouds paired with the Pagoda."
   },
   {
     id: "photo-4",
-    title: "Synthetic Dreams",
+    title: "Concert Celebration",
     category: "Digital Art",
-    image: "/gallery/digital-1.jpg",
-    location: "AI Synthesis",
-    date: "Mar 2026",
-    cameraSettings: "Stable Diffusion + Custom Post Processing",
-    description: "A futuristic exploration of neural networks visualized as flowing bio-luminescent fiber paths."
+    image: "/gallery/encore.png",
+    location: "Jaipur, Rajasthan",
+    date: "Feb 2025",
+    cameraSettings: "50mm • f/1.8 • ISO 800 • 1/160s",
+    description: "Unreal festival vibes and energetic dynamic lighting celebration."
   },
   {
     id: "photo-5",
-    title: "Neon Reflections",
+    title: "Caged Beast",
     category: "Street",
-    image: "/gallery/street-2.jpg",
-    location: "Hong Kong",
-    date: "Oct 2025",
-    cameraSettings: "50mm • f/1.8 • ISO 800 • 1/160s",
-    description: "Cyberpunk aesthetic reflections on puddles beneath glowing neon billboards."
+    image: "/gallery/caged beast.png",
+    location: "Delhi Zoo, India",
+    date: "Dec 2025",
+    cameraSettings: "85mm • f/1.8 • ISO 200 • 1/500s",
+    description: "The scary ones become scared and the only thing in sharp focus is the cage he is within."
   },
   {
     id: "photo-6",
-    title: "Whispering Dunes",
+    title: "Beacon in the Mist",
     category: "Landscape",
-    image: "/gallery/landscape-2.jpg",
-    location: "Jaisalmer, Rajasthan",
-    date: "Dec 2025",
+    image: "/gallery/lighthouse (1).jpg",
+    location: "Coastal Waters",
+    date: "Mar 2025",
     cameraSettings: "70mm • f/5.6 • ISO 100 • 1/800s",
-    description: "Serrated crests of wind-blown desert sand dunes fading into the evening haze."
+    description: "Atmospheric perspective of maritime navigation rising from sea mist."
   },
   {
     id: "photo-7",
-    title: "Symmetric Atrium",
-    category: "Architecture",
-    image: "/gallery/architecture-2.jpg",
-    location: "Singapore",
-    date: "Sep 2025",
-    cameraSettings: "16mm • f/11 • ISO 100 • 0.5s",
-    description: "Wide-angle symmetrical perspective of a modern futuristic atrium ceiling."
+    title: "Sleepy Wilderness",
+    category: "Landscape",
+    image: "/gallery/sleepyyy.png",
+    location: "Delhi, India",
+    date: "Dec 2025",
+    cameraSettings: "135mm • f/2.8 • ISO 320 • 1/400s",
+    description: "The calm of the forest was seen wearing spots during an afternoon nap."
   },
   {
     id: "photo-8",
-    title: "Cognitive Map",
-    category: "Digital Art",
-    image: "/gallery/digital-2.jpg",
-    location: "Generative Code",
+    title: "Abarth 24 Spider",
+    category: "Street",
+    image: "/gallery/Car.jpeg",
+    location: "Japan",
     date: "Apr 2026",
-    cameraSettings: "Three.js Canvas Render",
-    description: "Generative point cloud structures exploring computer vision depth fields."
+    cameraSettings: "50mm • f/2.2 • ISO 250 • 1/320s",
+    description: "The Abarth 24 Spider, curves flowing with the light and hinting at speed."
   }
 ];
 

@@ -17,21 +17,39 @@ interface ArtItem {
 const ART_ITEMS: ArtItem[] = [
   {
     id: "art-1",
-    title: "Synthetic Dreams",
-    category: "Digital Art",
-    image: "/gallery/digital-1.jpg",
-    date: "Mar 2026",
-    desc: "A futuristic exploration of neural networks visualized as flowing bio-luminescent fiber paths, rendered using latent diffusion techniques.",
-    creationTool: "Stable Diffusion + Custom Post Processing"
+    title: "Concert Celebration",
+    category: "Visual Arts",
+    image: "/gallery/encore.png",
+    date: "Feb 2025",
+    desc: "A surreal visual capture of live music celebration, exploring high dynamic range color gradients and lighting atmospheres.",
+    creationTool: "Night Exposure & Custom Color Grading"
   },
   {
     id: "art-2",
-    title: "Cognitive Map",
-    category: "Digital Art",
-    image: "/gallery/digital-2.jpg",
-    date: "Apr 2026",
-    desc: "Generative point cloud structures exploring computer vision depth fields, mapping coordinate matrices as abstract space contours.",
-    creationTool: "Three.js Canvas Render"
+    title: "Caged Beast",
+    category: "Visual Storytelling",
+    image: "/gallery/caged beast.png",
+    date: "Dec 2025",
+    desc: "A conceptual piece playing with blur, focus, and focal boundaries to evoke emotion and confinement.",
+    creationTool: "Selective Focus & Negative Space"
+  },
+  {
+    id: "art-3",
+    title: "Beacon in the Mist",
+    category: "Architecture & Light",
+    image: "/gallery/lighthouse (1).jpg",
+    date: "Mar 2025",
+    desc: "Architectural study of structural silhouette against atmospheric fog, exploring contrast and solitary geometry.",
+    creationTool: "Atmospheric Telephoto Exposure"
+  },
+  {
+    id: "art-4",
+    title: "Sleepy Wilderness",
+    category: "Fine Art",
+    image: "/gallery/sleepyyy.png",
+    date: "Dec 2025",
+    desc: "A peaceful moment frozen in time, capturing natural textures, feline form, and ambient afternoon shade.",
+    creationTool: "Natural Lighting Telephoto Study"
   }
 ];
 

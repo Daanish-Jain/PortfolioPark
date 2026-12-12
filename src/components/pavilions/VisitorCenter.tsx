@@ -1,234 +1,171 @@
 "use client";
 
 import React, { useState } from "react";
-import {motion, AnimatePresence} from "framer-motion";
-import {Heart, Compass, ArrowLeft, Target, Coffee} from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import CursorCharacter from "@/components/CursorCharacter";
+import { motion } from "framer-motion";
 
 interface VisitorCenterProps {
   onBack: () => void;
+  onNavigate?: (to: string) => void;
 }
 
-export default function VisitorCenter({ onBack }: VisitorCenterProps) {
-  const [activeTab, setActiveTab] = useState<"who" | "timeline" | "values">("who");
+const WORDS_DATA = [
+  { word: "Photographer", sentence: "A different way of slowing down and noticing the world.", x: "15%", y: "20%" },
+  { word: "Adaptive", sentence: "I enjoy learning and adapting to new environments and challenges.", x: "85%", y: "20%" },
+  { word: "Creative", sentence: "Finding the space where technology meets visual storytelling.", x: "12%", y: "50%" },
+  { word: "Explorer", sentence: "I enjoy learning by building, experimenting, and getting things wrong (only to learn from them)", x: "88%", y: "50%" },
+  { word: "Sporty", sentence: "I try to maintain this mentality for my training as well.", x: "20%", y: "85%" },
+  { word: "Engineer", sentence: "Turning ideas into systems that actually work.", x: "80%", y: "85%" },
+  { word: "Artist", sentence: "Not everything needs to be quantized; some things need to be felt.", x: "50%", y: "10%" },
+  { word: "Curiosity", sentence: "I tend to ask one more question.", x: "50%", y: "90%" },
+];
+
+
+export default function VisitorCenter({ onBack, onNavigate }: VisitorCenterProps) {
+  return (
+    // Update the hex color here to exactly match your video's red!
+    <div className="relative w-full h-screen" style={{ backgroundColor: "#b7030d" }}>
+      {/* Minimal back button to ensure user is not trapped */}
+      <button
+        onClick={onBack}
+        className="absolute top-6 left-6 z-50 p-3 bg-black/40 hover:bg-black/60 text-white/70 hover:text-white rounded-full transition-all cursor-pointer backdrop-blur-sm"
+        title="Back to Plaza"
+      >
+        <ArrowLeft className="w-5 h-5" />
+      </button>
+
+      {/* Photography Gardens Polaroid Button */}
+      <div className="absolute top-6 right-6 z-50 group">
+        <button
+          onClick={() => onNavigate?.("photography")}
+          className="backdrop-blur-md border border-white/10 p-1.5 pb-4 shadow-xl rounded-sm transform rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300 flex flex-col items-center cursor-pointer"
+          style={{ backgroundColor: "rgba(255, 255, 255, 0.2)" }}
+        >
+          <div
+            className="w-12 h-12 flex items-center justify-center overflow-hidden border border-black/50"
+            style={{ backgroundColor: "rgba(0, 0, 0, 0.6)" }}
+          >
+            <ArrowRight className="w-5 h-5 text-white/80 group-hover:text-white" />
+          </div>
+          <div className="absolute top-full mt-3 right-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap bg-black/60 border border-white/10 text-white/90 text-xs px-3 py-1.5 rounded-full font-mono backdrop-blur-md shadow-xl">
+            Head to Photography Gardens
+          </div>
+        </button>
+      </div>
+
+      {/* Fullscreen Character Video */}
+      <div className="absolute inset-0 z-0 flex items-center justify-center">
+        <div
+          className="mt-24 w-full h-full max-w-[90vw] max-h-[90vh] md:max-w-[90vw] md:max-h-[90vh]"
+          style={{
+            // This mask fades the hard edges of the video to transparent without putting any color OVER the character!
+            WebkitMaskImage: "radial-gradient(ellipse at center, black 50%, transparent 100%)",
+            maskImage: "radial-gradient(ellipse at center, black 50%, transparent 100%)"
+          }}
+        >
+          <CursorCharacter
+            trackingMode="window"
+            smoothing={0.20}
+            actionRadius={0.10}
+            stateMap={{
+              center: 0.07,
+              right: 0.799,
+              rightBottomRight: 0.824,
+              bottomRight: 0.849,
+              bottomBottomRight: 0.875,
+              down: 0.90,
+              bottomBottomLeft: 0.10,
+              bottomLeft: 0.299,
+              leftBottomLeft: 0.349,
+              left: 0.399,
+              leftTopLeft: 0.433,
+              topLeft: 0.466,
+              topTopLeft: 0.55,
+              up: 0.633,
+              topTopRight: 0.683,
+              topRight: 0.732,
+              rightTopRight: 0.766,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* INTERACTIVE WORDS LAYER */}
+      <div className="absolute inset-0 z-30 pointer-events-none">
+        {WORDS_DATA.map((item) => (
+          <InteractiveWord key={item.word} {...item} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function InteractiveWord({ word, sentence, x, y }: typeof WORDS_DATA[0]) {
+  const [isActive, setIsActive] = useState(false);
 
   return (
-    <div className="relative w-full min-h-screen py-16 px-4 md:px-8 bg-stone-cream font-sans bg-wood-pattern flex flex-col justify-between">
-      {/* Top Navigation HUD */}
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-between z-10">
-        <button
-          onClick={onBack}
-          className="px-4 py-2 border border-border-stone hover:border-royal-blue bg-white text-text-dark font-mono text-xs rounded-full flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+    <div
+      className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer pointer-events-auto"
+      style={{ left: x, top: y }}
+      onMouseEnter={() => setIsActive(true)}
+      onMouseLeave={() => setIsActive(false)}
+      onClick={() => setIsActive(!isActive)}
+    >
+      {/* Invisible hit area expansion so it's easier to hover */}
+      <div className="absolute inset-0 -m-8" />
+
+      {/* The Word - Barely visible until hovered, then shimmers! */}
+      <motion.h2
+        animate={isActive ? {
+          backgroundPosition: ["200% center", "-200% center"],
+          scale: 1.05,
+          opacity: 1
+        } : {
+          backgroundPosition: "200% center",
+          scale: 1,
+          opacity: 0.15
+        }}
+        transition={isActive ? {
+          backgroundPosition: {
+            duration: 2.5,
+            ease: "linear",
+            repeat: Number.POSITIVE_INFINITY,
+          },
+          scale: { duration: 0.5 },
+          opacity: { duration: 0.5 }
+        } : {
+          duration: 0.5
+        }}
+        className={`text-2xl md:text-3xl font-[family-name:var(--font-eternal)] tracking-wider relative z-10 bg-[length:200%_100%] bg-clip-text text-transparent
+          ${isActive ? "bg-gradient-to-r from-white via-white/30 to-white" : "bg-gradient-to-r from-white via-white to-white"}`}
+      >
+        {word}
+      </motion.h2>
+
+      {/* The Sentence - Fades in and shimmers! */}
+      <motion.div
+        animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
+        transition={{ duration: 0.5 }}
+        className="absolute top-full mt-4 pointer-events-none"
+      >
+        <motion.p
+          animate={isActive ? {
+            backgroundPosition: ["200% center", "-200% center"],
+          } : {
+            backgroundPosition: "200% center",
+          }}
+          transition={isActive ? {
+            duration: 2.5,
+            ease: "linear",
+            repeat: Number.POSITIVE_INFINITY,
+          } : {}}
+          className={`w-56 md:w-64 text-center text-lg md:text-xl font-[family-name:var(--font-bienvenido)] leading-relaxed bg-[length:200%_100%] bg-clip-text text-transparent
+            ${isActive ? "bg-gradient-to-r from-white via-neutral-300 to-white" : "bg-gradient-to-r from-white via-white to-white"}`}
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Plaza
-        </button>
-        <span className="text-[10px] font-mono tracking-widest text-text-muted bg-white px-3 py-1 border border-border-stone rounded-full uppercase">
-          Exhibit Hall // Visitor Center
-        </span>
-      </div>
-
-      {/* Main Museum Building Layout */}
-      <div className="max-w-6xl w-full mx-auto my-12 grid grid-cols-1 lg:grid-cols-4 gap-8 z-10 items-stretch">
-        
-        {/* Exhibit Directory Sidebar */}
-        <div className="lg:col-span-1 flex flex-col justify-between p-6 rounded-2xl bg-white border border-border-stone shadow-sm">
-          <div className="space-y-6">
-            <div className="space-y-1">
-              <h3 className="text-xl font-serif text-text-dark">Exhibits Directory</h3>
-              <p className="text-xs text-text-muted">Explore the storyboards describing Daanish&apos;s journey.</p>
-            </div>
-            
-            <nav className="flex flex-col gap-2.5">
-              {[
-                { id: "who", label: "The Welcome Arch", sub: "Who I Am & Goals" },
-                { id: "timeline", label: "The Timeline Wall", sub: "Academic Journey" },
-                { id: "values", label: "The Artifact Table", sub: "Passions & Values" }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as "who" | "timeline" | "values")}
-                  className={`w-full p-3 text-left rounded-xl border transition-all cursor-pointer ${
-                    activeTab === tab.id
-                      ? "border-royal-blue bg-royal-blue/5 text-text-dark"
-                      : "border-border-stone bg-stone-cream/50 text-text-muted hover:bg-stone-cream hover:border-border-stone/80"
-                  }`}
-                >
-                  <h4 className="text-xs font-semibold">{tab.label}</h4>
-                  <p className="text-[9px] uppercase font-mono tracking-wider opacity-80 mt-0.5">{tab.sub}</p>
-                </button>
-              ))}
-            </nav>
-          </div>
-
-          {/* Miniature Botanical Window rendering in the sidebar */}
-          <div className="mt-8 p-4 bg-stone-cream/60 border border-border-stone/60 rounded-xl relative overflow-hidden flex flex-col gap-1.5">
-            <div className="text-[10px] uppercase font-mono text-text-muted tracking-wider flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-soft-emerald animate-pulse" /> Botanical Window
-            </div>
-            <p className="text-[10px] text-text-muted leading-relaxed">
-              Warm sunshine filters through the museum windows. Indoor ferns sway gently in the afternoon air.
-            </p>
-          </div>
-        </div>
-
-        {/* Dynamic Display Chamber */}
-        <div className="lg:col-span-3 min-h-[480px] p-6 md:p-8 rounded-2xl bg-white border border-border-stone shadow-sm relative overflow-hidden flex flex-col justify-between">
-          <AnimatePresence mode="wait">
-            {activeTab === "who" && (
-              <motion.div
-                key="who"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.5 }}
-                className="space-y-6 flex-1 flex flex-col justify-center"
-              >
-                <div className="space-y-2">
-                  <span className="text-xs font-mono text-royal-blue uppercase tracking-widest block">{"// EXHIBIT A // THE WELCOME ARCH"}</span>
-                  <h2 className="text-3xl font-serif text-text-dark leading-tight">Daanish Jain</h2>
-                  <p className="text-sm font-mono text-text-muted italic">AI Engineer & Computer Vision Researcher</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                  <div className="space-y-4 text-xs md:text-sm text-text-muted leading-relaxed">
-                    <p>
-                      Hello, traveller! I am a final-year engineering student driven by a profound fascination for autonomous navigation, computer vision, and building end-to-end full-stack architectures.
-                    </p>
-                    <p>
-                      My technical curiosity spans deep learning pipelines, monocular path detection, real-time emergency dispatch interfaces, and scalable supply-chain software.
-                    </p>
-                  </div>
-                  
-                  {/* Goals & Focus Display */}
-                  <div className="p-4 bg-stone-cream rounded-xl border border-border-stone space-y-4">
-                    <h3 className="text-xs font-mono uppercase font-bold tracking-wider text-text-dark flex items-center gap-1.5">
-                      <Target className="w-4 h-4 text-warm-gold" /> Current Objectives
-                    </h3>
-                    <ul className="space-y-3.5 text-xs text-text-muted">
-                      <li className="flex gap-2">
-                        <span className="text-royal-blue">✦</span>
-                        <span>Exploring research internships in Computer Vision & Robotics.</span>
-                      </li>
-                      <li className="flex gap-2">
-                        <span className="text-soft-emerald">✦</span>
-                        <span>Benchmarking panoptic models in unstructured navigation settings.</span>
-                      </li>
-                      <li className="flex gap-2">
-                        <span className="text-warm-gold">✦</span>
-                        <span>Engaging in open-source AI integrations.</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {activeTab === "timeline" && (
-              <motion.div
-                key="timeline"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.5 }}
-                className="space-y-6 flex-1 flex flex-col justify-center"
-              >
-                <div className="space-y-1">
-                  <span className="text-xs font-mono text-soft-emerald uppercase tracking-widest block">{"// EXHIBIT B // THE TIMELINE WALL"}</span>
-                  <h2 className="text-3xl font-serif text-text-dark">Academic Journey</h2>
-                </div>
-
-                <div className="relative border-l border-border-stone pl-6 space-y-8 py-3">
-                  {/* Timeline Event 1 */}
-                  <div className="relative space-y-1.5">
-                    <div className="absolute top-1.5 -left-[29px] w-3.5 h-3.5 rounded-full bg-white border-2 border-soft-emerald flex items-center justify-center">
-                      <span className="w-1.5 h-1.5 rounded-full bg-soft-emerald" />
-                    </div>
-                    <span className="text-[10px] font-mono text-text-muted bg-stone-cream px-2 py-0.5 rounded border border-border-stone">
-                      2022 - Present
-                    </span>
-                    <h3 className="text-sm font-bold text-text-dark flex items-center gap-2">
-                      <span>B.Tech in Computer Science & Engineering</span>
-                      <span className="text-xs text-text-muted font-normal">| Pursuing</span>
-                    </h3>
-                    <p className="text-xs text-text-muted max-w-2xl leading-relaxed">
-                      Rigorous academic foundation in algorithms, systems engineering, deep learning, computer graphics, and robotics networks.
-                    </p>
-                  </div>
-
-                  {/* Timeline Event 2 */}
-                  <div className="relative space-y-1.5">
-                    <div className="absolute top-1.5 -left-[29px] w-3.5 h-3.5 rounded-full bg-white border-2 border-royal-blue flex items-center justify-center">
-                      <span className="w-1.5 h-1.5 rounded-full bg-royal-blue" />
-                    </div>
-                    <span className="text-[10px] font-mono text-text-muted bg-stone-cream px-2 py-0.5 rounded border border-border-stone">
-                      May 2025 - July 2025
-                    </span>
-                    <h3 className="text-sm font-bold text-text-dark flex items-center gap-2">
-                      <span>IoT Research Intern</span>
-                      <span className="text-xs text-royal-blue font-semibold">@ IIT Delhi</span>
-                    </h3>
-                    <p className="text-xs text-text-muted max-w-2xl leading-relaxed">
-                      Conducted modeling, training, and benchmarking inside simulated virtual autopilot environments under the CSE department, optimizing path-detection pipelines.
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {activeTab === "values" && (
-              <motion.div
-                key="values"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.5 }}
-                className="space-y-6 flex-1 flex flex-col justify-center"
-              >
-                <div className="space-y-1">
-                  <span className="text-xs font-mono text-warm-gold uppercase tracking-widest block">{"// EXHIBIT C // THE ARTIFACT TABLE"}</span>
-                  <h2 className="text-3xl font-serif text-text-dark">Passions & Core Values</h2>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                  {[
-                    {
-                      icon: <Coffee className="w-5 h-5 text-amber-600" />,
-                      title: "Handcrafted Engineering",
-                      desc: "I believe code is an art form. Layouts, telemetry interfaces, and APIs should feel meticulously detailed, beautiful, and fluid."
-                    },
-                    {
-                      icon: <Compass className="w-5 h-5 text-royal-blue" />,
-                      title: "Autonomous Exploration",
-                      desc: "The thrill of teaching physical cameras and algorithms to navigate real-world environments safely, mapping safe paths dynamically."
-                    },
-                    {
-                      icon: <Heart className="w-5 h-5 text-rose-500" />,
-                      title: "Community Outreach",
-                      desc: "Volunteering with the NSS to engineer solar kits and run medical drives, making sure technology directly benefits rural households."
-                    }
-                  ].map((value, i) => (
-                    <div key={i} className="p-4 bg-stone-cream/45 border border-border-stone rounded-xl space-y-3.5 hover:bg-white hover:border-royal-blue/35 transition-all">
-                      <div className="p-2 bg-white rounded-lg w-fit shadow-xs">{value.icon}</div>
-                      <h3 className="text-xs font-bold text-text-dark font-serif">{value.title}</h3>
-                      <p className="text-[11px] text-text-muted leading-relaxed">{value.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Fine engraved details in exhibit box */}
-          <div className="border-t border-border-stone/40 pt-4 flex items-center justify-between text-[9px] font-mono text-text-muted tracking-wider">
-            <span>EXHIBIT NO. DJ-01</span>
-            <span>MUSEUM OF INNOVATIVE DESIGN</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Footer sign */}
-      <div className="max-w-6xl w-full mx-auto text-center py-4 border-t border-border-stone/40 text-[10px] font-mono text-text-muted">
-        &copy; {new Date().getFullYear()} Daanish Jain. Exhibited with premium typography.
-      </div>
+          {sentence}
+        </motion.p>
+      </motion.div>
     </div>
   );
 }
