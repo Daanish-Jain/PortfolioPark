@@ -385,10 +385,10 @@ function HoloFrame({ photo, position, rotY, isActive, onClick }: HoloFrameProps)
 
 // ── TREE MODEL ───────────────────────────────────────────────────────────────
 // Preload so all instances share the same geometry/materials
-useGLTF.preload('/references/photography_gardens/trees/1.glb');
+useGLTF.preload('/references/photography_gardens/Trees/1.glb');
 
 function TreeModel({ position, scale, rotY }: { position: [number, number, number]; scale: number; rotY: number }) {
-  const { scene } = useGLTF('/references/photography_gardens/trees/1.glb');
+  const { scene } = useGLTF('/references/photography_gardens/Trees/1.glb');
   // Clone so each instance is independent
   const cloned = useMemo(() => {
     const c = scene.clone(true);
@@ -710,6 +710,13 @@ function ProgressHUD({ progress, total }: { progress: number; total: number }) {
 
 // MAIN COMPONENT
 
+function SceneReadySignal({ onReady }: { onReady: () => void }) {
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+  return null;
+}
+
 interface PhotographyGardensProps {
   onBack: () => void;
   onNavigate?: (to: string) => void;
@@ -718,6 +725,8 @@ interface PhotographyGardensProps {
 export default function PhotographyGardens({ onBack, onNavigate }: PhotographyGardensProps) {
   const router = useRouter();
   const [isMapOpen, setIsMapOpen] = useState(false);
+  const [isSceneReady, setIsSceneReady] = useState(false);
+  const handleSceneReady = useCallback(() => setIsSceneReady(true), []);
   
   const handleNavigation = (to: string) => {
     if (onNavigate) {
@@ -903,6 +912,24 @@ export default function PhotographyGardens({ onBack, onNavigate }: PhotographyGa
         returnLabel="Return to Photography Gardens"
       />
 
+      {/* Loading Overlay until 3D scene & textures finish loading */}
+      <div
+        className={`absolute inset-0 z-40 flex flex-col items-center justify-center bg-[#120618] transition-opacity duration-700 ${
+          isSceneReady ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        <div className="relative w-14 h-14 mb-5">
+          <div className="absolute inset-0 rounded-full border-2 border-pink-500/20" />
+          <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-pink-400 animate-spin" />
+        </div>
+        <p className="font-mono text-xs uppercase tracking-[0.28em] text-pink-200/90">
+          Entering Photography Gardens
+        </p>
+        <p className="font-mono text-[10px] tracking-widest text-pink-400/60 mt-2">
+          Preparing 3D scenery &amp; exhibits...
+        </p>
+      </div>
+
       {/* 3D Canvas */}
       <div id="photo-garden-canvas-container" className="absolute inset-0 z-10">
         <Canvas shadows camera={{ position: [0, 1.9, 5], fov: 65 }} dpr={[1, 1.5]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.35 }}>
@@ -953,6 +980,7 @@ export default function PhotographyGardens({ onBack, onNavigate }: PhotographyGa
               );
             })}
             <EndSign />
+            <SceneReadySignal onReady={handleSceneReady} />
           </Suspense>
         </Canvas>
       </div>
