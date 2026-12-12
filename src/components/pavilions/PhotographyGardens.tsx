@@ -394,7 +394,7 @@ function TreeModel({ position, scale, rotY }: { position: [number, number, numbe
     const c = scene.clone(true);
     c.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
-        (child as THREE.Mesh).castShadow = true;
+        (child as THREE.Mesh).castShadow = false;
         (child as THREE.Mesh).receiveShadow = true;
       }
     });
@@ -566,11 +566,13 @@ function GardenEnvironment() {
         { pos: [12, 0, -120] as [number, number, number], r: 6 },
       ]).map((pond, i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={pond.pos}>
-          <circleGeometry args={[pond.r, 64]} />
-          <MeshReflectorMaterial
-            blur={[100, 100]} resolution={256} mixBlur={0.8} mixStrength={60}
-            roughness={0.05} depthScale={1.0} minDepthThreshold={0.4} maxDepthThreshold={1.4}
-            color="#4a2050" metalness={0.9} mirror={1}
+          <circleGeometry args={[pond.r, 48]} />
+          <meshStandardMaterial
+            color="#4a2050"
+            emissive="#2a0e38"
+            emissiveIntensity={0.35}
+            roughness={0.08}
+            metalness={0.85}
           />
         </mesh>
       ))}
@@ -932,7 +934,7 @@ export default function PhotographyGardens({ onBack, onNavigate }: PhotographyGa
 
       {/* 3D Canvas */}
       <div id="photo-garden-canvas-container" className="absolute inset-0 z-10">
-        <Canvas shadows camera={{ position: [0, 1.9, 5], fov: 65 }} dpr={[1, 1.5]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.35 }}>
+        <Canvas shadows camera={{ position: [0, 1.9, 5], fov: 65 }} dpr={[1, 1.25]} gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.35 }}>
           {/* ── Sky color: deep violet-purple, matching top of sky gradient ── */}
           <color attach="background" args={["#2a0a50"]} />
           {/* ── Fog: warm violet, thinning as we go closer — natural haze ── */}
